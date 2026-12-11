@@ -1,0 +1,26 @@
+{
+  "currency": "RUB",
+  "slices_per_pizza": 8,
+  "slices_per_half": 4,
+  "min_slices_to_order": 6,
+  "delivery_fee": 290,
+  "volume_discounts": [
+    { "from_pizzas": 3, "percent": 5 },
+    { "from_pizzas": 5, "percent": 10 }
+  ],
+  "pizzas": [
+    { "id": "margherita", "name": "Маргарита", "price": 690, "vegetarian": true, "half_allowed": true },
+    { "id": "pepperoni", "name": "Пепперони", "price": 790, "vegetarian": false, "half_allowed": true },
+    { "id": "mushroom", "name": "Грибная", "price": 750, "vegetarian": true, "half_allowed": true },
+    { "id": "bbq_chicken", "name": "Цыплёнок барбекю", "price": 850, "vegetarian": false, "half_allowed": true },
+    { "id": "four_cheese", "name": "Четыре сыра", "price": 890, "vegetarian": true, "half_allowed": true },
+    {
+      "id": "hawaiian",
+      "name": "Гавайская",
+      "price": 820,
+      "vegetarian": false,
+      "half_allowed": false,
+      "note": "Пиццерия не делает гавайскую половинкой. Говорят, ананас неделим."
+    }
+  ]
+}
