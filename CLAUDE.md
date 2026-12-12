@@ -10,10 +10,10 @@
 
 ## Стек и команды
 
-Vue 3 + TypeScript (strict), Vite, Vue Router, Pinia + pinia-plugin-persistedstate, Dexie (только в `src/server/storage`), Vitest + fake-indexeddb, ESLint + Prettier, pnpm, Node LTS. UI-китов и библиотек анимаций нет и не добавляем.
+Vue 3 + TypeScript (strict), Vite, Vue Router, Pinia + pinia-plugin-persistedstate, Dexie (только в `src/server/storage`), Vitest + fake-indexeddb, ESLint + Prettier, `@fontsource-variable/nunito` (шрифт лежит локально), pnpm, Node LTS. UI-китов и библиотек анимаций нет и не добавляем.
 
 - `pnpm dev` / `pnpm build` / `pnpm preview`
-- `pnpm test` — Vitest
+- `pnpm test` — разовый прогон Vitest, `pnpm test:unit` — режим наблюдения
 - `pnpm lint` / `pnpm type-check`
 - `vercel --prod` — деплой из консоли; SPA-fallback на `index.html` в `vercel.json`
 
@@ -25,8 +25,10 @@ src/
   server/    «бэкенд в браузере»: команды и запросы, проверки, транзакции, события, закрытие по дедлайну.
     storage/ Dexie: схема, миграции, маппинг записей. Единственное место с IndexedDB.
   api/       контракт (команды, запросы, DTO, коды ошибок) и реализации: local — вызывает server/ в той же вкладке; потом http.
-  app/       Vue, облегчённый FSD: pages / widgets / features / entities / shared.
+  app/       Vue, облегчённый FSD: pages / widgets / features / entities / shared. Точка входа — src/app/main.ts.
 ```
+
+Тесты — в `__tests__/` рядом с кодом: так настроены tsconfig и ESLint.
 
 Импорты (проверяет ESLint): `domain` → ничего; `server` → `domain`; `api` → `domain`, local-реализация → `server`; `app` → `api` и чистые функции `domain`. `app` никогда не импортирует `server`.
 
