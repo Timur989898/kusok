@@ -134,7 +134,7 @@ const numberOf = (pizzaId: string) =>
 
 .my-page__lines {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-1) var(--space-3);
   margin: 0;
 }

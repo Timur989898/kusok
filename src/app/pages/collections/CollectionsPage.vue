@@ -70,8 +70,10 @@ onMounted(() => void collections.load())
 </template>
 
 <style scoped>
+/* minmax(0, …): a long title must shrink with an ellipsis, not stretch the page past the screen. */
 .collections {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   align-content: start;
   padding-bottom: calc(96px + env(safe-area-inset-bottom));
@@ -79,7 +81,7 @@ onMounted(() => void collections.load())
 
 .collections__list {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   margin: 0;
   padding: 0;

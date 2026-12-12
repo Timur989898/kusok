@@ -24,6 +24,8 @@ const value = defineModel<T>({ required: true })
 <style scoped>
 .ui-segmented {
   display: inline-flex;
+  justify-self: start;
+  max-width: 100%;
   flex-wrap: wrap;
   gap: var(--space-1);
   padding: var(--space-1);
