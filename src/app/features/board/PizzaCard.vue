@@ -47,13 +47,16 @@ const fillings = computed(() => {
 const looks = computed(() => board.looksFor(props.pizza))
 const owners = computed(() => board.ownersFor(props.pizza))
 const missing = computed(() => Math.max(0, MENU.rules.minSlicesToOrder - taken.value))
+const isOpen = computed(() => board.state.value?.collection.status === 'open')
+/** After closing the status becomes a stamp on the pizza itself (CLAUDE.md → экраны). */
+const stamped = computed(() => status.value === 'ordered' || status.value === 'dropped')
 </script>
 
 <template>
   <article class="pizza-card" :class="`pizza-card--${status}`">
     <header class="pizza-card__head">
       <h3 class="pizza-card__title">{{ copy.board.pizza(pizza.number) }}</h3>
-      <UiSticker :tone="TONE[status]">{{ copy.status.pizza[status] }}</UiSticker>
+      <UiSticker v-if="!stamped" :tone="TONE[status]">{{ copy.status.pizza[status] }}</UiSticker>
     </header>
     <p class="pizza-card__fillings">
       <template v-for="(item, index) in fillings" :key="item.id">
@@ -70,9 +73,12 @@ const missing = computed(() => Math.max(0, MENU.rules.minSlicesToOrder - taken.v
         :pizza="pizza"
         :looks="looks"
         :owners="owners"
-        interactive
+        :interactive="isOpen"
         @toggle="(index) => board.toggle(pizza, index)"
       />
+      <span v-if="stamped" class="pizza-card__stamp" :class="`pizza-card__stamp--${status}`">
+        {{ copy.status.pizza[status] }}
+      </span>
     </div>
     <button
       v-else
@@ -82,6 +88,9 @@ const missing = computed(() => Math.max(0, MENU.rules.minSlicesToOrder - taken.v
       @click="emit('open', pizza.id)"
     >
       <PizzaSvg :pizza="pizza" :looks="looks" :owners="owners" />
+      <span v-if="stamped" class="pizza-card__stamp" :class="`pizza-card__stamp--${status}`">
+        {{ copy.status.pizza[status] }}
+      </span>
     </button>
 
     <footer class="pizza-card__foot">
@@ -131,9 +140,51 @@ const missing = computed(() => Math.max(0, MENU.rules.minSlicesToOrder - taken.v
 }
 
 .pizza-card__pizza {
+  position: relative;
   width: 100%;
   max-width: 280px;
   margin: 0 auto;
+}
+
+/* A rubber stamp across the pizza: «Едет» solid green, «Не едет» dashed gray. */
+.pizza-card__stamp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: var(--space-1) var(--space-3);
+  border: 3px solid var(--c-ink);
+  border-radius: var(--radius-s);
+  font-size: var(--text-l);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  text-transform: uppercase;
+  color: var(--c-ink);
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-12deg);
+  animation: pizza-stamp var(--dur-slow) var(--ease-out) both;
+}
+
+.pizza-card__stamp--ordered {
+  background: var(--c-ok);
+}
+
+.pizza-card__stamp--dropped {
+  border-style: dashed;
+  background: var(--c-paper);
+}
+
+@keyframes pizza-stamp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-12deg) scale(1.6);
+  }
+}
+
+@keyframes pizza-stamp-fade {
+  from {
+    opacity: 0;
+  }
 }
 
 .pizza-card__pizza--button {
@@ -175,6 +226,12 @@ const missing = computed(() => Math.max(0, MENU.rules.minSlicesToOrder - taken.v
 @media (hover: hover) and (pointer: fine) {
   .pizza-card__more:hover {
     background: var(--c-paper);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pizza-card__stamp {
+    animation-name: pizza-stamp-fade;
   }
 }
 </style>
