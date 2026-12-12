@@ -1,12 +1,22 @@
 <script setup lang="ts">
-import { copy } from '@/app/shared/copy'
+import { onBeforeUnmount, watch } from 'vue'
 
-defineProps<{ id: string }>()
+import { useCollectionStore } from '@/app/entities/collection/model'
+import { copy } from '@/app/shared/copy'
+import AppHeader from '@/app/widgets/app-header/AppHeader.vue'
+
+const props = defineProps<{ id: string }>()
+const collection = useCollectionStore()
+
+watch(
+  () => props.id,
+  (id) => void collection.open(id),
+  { immediate: true },
+)
+onBeforeUnmount(() => collection.leave())
 </script>
 
 <template>
-  <main class="page">
-    <h1>{{ copy.pages.collection.title }}</h1>
-    <p>{{ id }}</p>
-  </main>
+  <AppHeader :title="collection.state?.collection.title || copy.pages.collection.title" back="/" />
+  <main class="page"></main>
 </template>

@@ -64,6 +64,8 @@
 
   /* Layout */
   --grid-size: 24px;
+  /* Header row: 44 px controls + paddings + border; toasts appear right below it. */
+  --header-h: 62px;
   --content-max: 1600px;
   --sidebar-w: 360px;
 

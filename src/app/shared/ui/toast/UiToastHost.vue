@@ -32,7 +32,7 @@ const store = useToastStore()
 <style scoped>
 .ui-toasts {
   position: fixed;
-  top: calc(var(--space-3) + env(safe-area-inset-top));
+  top: calc(var(--header-h) + var(--space-2) + env(safe-area-inset-top));
   right: var(--space-3);
   left: var(--space-3);
   z-index: var(--z-toast);

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { copy } from '@/app/shared/copy'
+import AppHeader from '@/app/widgets/app-header/AppHeader.vue'
 </script>
 
 <template>
-  <main class="page">
-    <h1>{{ copy.pages.newCollection.title }}</h1>
-  </main>
+  <AppHeader :title="copy.pages.newCollection.title" back="/" />
+  <main class="page"></main>
 </template>
