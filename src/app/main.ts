@@ -2,6 +2,10 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 
+import '@fontsource-variable/nunito'
+import './shared/styles/tokens.css'
+import './shared/styles/base.css'
+
 import App from './App.vue'
 import { router } from './router'
 

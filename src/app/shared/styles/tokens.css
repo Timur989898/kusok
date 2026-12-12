@@ -1,0 +1,57 @@
+/* Design tokens — the only source of colors, spacing, radii, shadows and motion (see CLAUDE.md). */
+:root {
+  /* Paper and ink: a school notebook */
+  --c-paper: #fffdf7;
+  --c-grid: #e4edf7;
+  --c-margin: #f4a6a6;
+  --c-surface: #ffffff;
+  --c-line: #d9d6e3;
+  --c-ink: #2b2a33;
+  --c-ink-soft: #5c5a69;
+
+  /* Accents. Text on accents is always --c-ink (contrast AA). */
+  --c-accent: #ff7a45;
+  --c-me: #ffd23f;
+  --c-ok: #3dbe8b;
+  --c-danger: #ff5a5f;
+  --c-orphan: #c9c5d6;
+  --c-focus: #5b8def;
+
+  /* Spacing, 4px scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* Radii */
+  --radius-s: 10px;
+  --radius-m: 16px;
+  --radius-l: 24px;
+  --radius-pill: 999px;
+
+  /* Shadows: never animated directly — fade a pseudo-element that carries them */
+  --shadow-soft: 0 1px 2px rgb(43 42 51 / 6%), 0 4px 12px rgb(43 42 51 / 8%);
+  --shadow-lift: 0 2px 4px rgb(43 42 51 / 8%), 0 10px 24px rgb(43 42 51 / 12%);
+
+  /* Typography */
+  --font-body: 'Nunito Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --text-s: 0.875rem;
+  --text-m: 1rem;
+  --text-l: clamp(1.125rem, 1rem + 0.5vw, 1.25rem);
+  --text-xl: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+
+  /* Motion */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Layout */
+  --grid-size: 24px;
+  --content-max: 1600px;
+  --sidebar-w: 360px;
+}
