@@ -43,10 +43,11 @@ const candidates = computed(() => {
     .filter((person) => person !== undefined)
 })
 
-async function run(action: () => Promise<Result<void>>, done: string): Promise<void> {
+/** Closing and cancelling are announced by the collection screen, in every tab — no toast here. */
+async function run(action: () => Promise<Result<void>>, done?: string): Promise<void> {
   const result = await action()
   if (result.ok) {
-    toasts.push(done, { emoji: '📓' })
+    if (done) toasts.push(done, { emoji: '📓' })
     open.value = false
   } else toasts.push(errorText(result.error), { tone: 'danger' })
 }
@@ -91,10 +92,7 @@ function moveBell(minutes: number): void {
             <UiButton variant="ghost" size="s" @click="confirming = null">{{
               copy.common.cancel
             }}</UiButton>
-            <UiButton
-              size="s"
-              @click="run(() => api.closeNow(state!.collection.id), copy.host.closed)"
-            >
+            <UiButton size="s" @click="run(() => api.closeNow(state!.collection.id))">
               {{ copy.host.closeYes }}
             </UiButton>
           </div>
@@ -136,7 +134,7 @@ function moveBell(minutes: number): void {
             <UiButton
               variant="danger"
               size="s"
-              @click="run(() => api.cancel(state!.collection.id), copy.host.cancelled)"
+              @click="run(() => api.cancel(state!.collection.id))"
             >
               {{ copy.host.cancelYes }}
             </UiButton>

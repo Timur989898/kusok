@@ -11,6 +11,7 @@ import ConfirmSheet from '@/app/features/confirm-cart/ConfirmSheet.vue'
 import HostSheet from '@/app/features/host-actions/HostSheet.vue'
 import { useApi } from '@/app/shared/api'
 import { copy } from '@/app/shared/copy'
+import { formatRubles } from '@/app/shared/lib/format'
 import { DESKTOP, useMediaQuery } from '@/app/shared/lib/media'
 import UiSheet from '@/app/shared/ui/UiSheet.vue'
 import { useToastStore } from '@/app/shared/ui/toast/model'
@@ -19,6 +20,7 @@ import PizzaBoard from '@/app/widgets/board/PizzaBoard.vue'
 import CollectionHeaderDetails from '@/app/widgets/collection-header/CollectionHeaderDetails.vue'
 import MyBottomBar from '@/app/widgets/my-page/MyBottomBar.vue'
 import MyPage from '@/app/widgets/my-page/MyPage.vue'
+import SettlementPanel from '@/app/widgets/settlement/SettlementPanel.vue'
 
 const props = defineProps<{ id: string }>()
 
@@ -31,6 +33,7 @@ const desktop = useMediaQuery(DESKTOP)
 
 const state = computed(() => collection.state)
 const isHost = computed(() => state.value?.collection.hostId === session.personId)
+const closed = computed(() => state.value !== undefined && state.value.collection.status !== 'open')
 
 const openPizzaId = ref<string | null>(null)
 const addOpen = ref(false)
@@ -45,13 +48,49 @@ watch(
 )
 onBeforeUnmount(() => collection.leave())
 
-// Slices of a deleted pizza or a re-filled half fall out of my cart (DECISIONS.md).
+// Slices of a deleted pizza or a re-filled half fall out of my cart; closing empties it (DECISIONS.md).
 watch(state, (current) => {
-  if (!current || current.collection.status !== 'open') return
-  if (cart.prune(current.collection.id, current).length > 0) {
+  if (!current) return
+  const id = current.collection.id
+  if (current.collection.status !== 'open') {
+    if (cart.itemsFor(id).length > 0) cart.clear(id)
+    return
+  }
+  if (cart.prune(id, current).length > 0) {
     toasts.push(copy.board.droppedFromCart, { emoji: '🛒' })
   }
 })
+
+// Closing seen live, in any tab: the host hears what to pay (DECISIONS.md → дедлайн).
+watch(
+  [() => state.value?.collection.id, () => state.value?.collection.status],
+  ([id, status], [previousId, previousStatus]) => {
+    if (!state.value || id !== previousId || previousStatus !== 'open' || status === 'open') return
+    toasts.push(closingText(state.value.settlement?.bill.orderTotalRubles), { emoji: '🔔' })
+  },
+)
+
+// The role was handed to me in another tab: say so, the host's menu is mine now.
+watch(
+  [() => state.value?.collection.id, () => state.value?.collection.hostId],
+  ([id, hostId], [previousId, previousHostId]) => {
+    if (id !== previousId || previousHostId === undefined || hostId === previousHostId) return
+    if (hostId === session.personId) toasts.push(copy.host.becameHost, { emoji: '📓' })
+  },
+)
+
+function closingText(orderRubles: number | undefined): string {
+  switch (state.value?.collection.status) {
+    case 'awaiting_payment':
+      return isHost.value && orderRubles !== undefined
+        ? copy.settlement.closedHost(formatRubles(orderRubles))
+        : copy.settlement.closed
+    case 'cancelled':
+      return isHost.value ? copy.host.cancelled : copy.settlement.cancelledToast
+    default:
+      return copy.settlement.closedFailed
+  }
+}
 
 function onDue(): void {
   void api.closeIfDue(props.id)
@@ -80,7 +119,11 @@ function openConfirm(): void {
       <RouterLink to="/">{{ copy.board.toList }}</RouterLink>
     </section>
     <template v-else-if="state">
-      <PizzaBoard @open-pizza="openPizzaId = $event" @add-pizza="addOpen = true" />
+      <div class="collection-page__main">
+        <SettlementPanel v-if="closed" @host="hostOpen = true" />
+        <h2 v-if="closed" class="collection-page__heading">{{ copy.settlement.pizzas }}</h2>
+        <PizzaBoard @open-pizza="openPizzaId = $event" @add-pizza="addOpen = true" />
+      </div>
       <aside v-if="desktop" class="collection-page__side">
         <MyPage @confirm="openConfirm" />
       </aside>
@@ -106,6 +149,16 @@ function openConfirm(): void {
 
 .collection-page--with-bar {
   padding-bottom: calc(var(--space-7) + 76px + env(safe-area-inset-bottom));
+}
+
+.collection-page__main {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.collection-page__heading {
+  font-size: var(--text-l);
 }
 
 .collection-page__missing {

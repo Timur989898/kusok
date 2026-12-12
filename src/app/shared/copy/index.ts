@@ -288,7 +288,6 @@ export const copy = {
     transferNobody: 'Передать некому: ни у кого больше нет кусков.',
     transferred: (name: string) => `Хостом теперь ${name}`,
     becameHost: 'Теперь хост — ты: меню хоста под «⋯» вверху.',
-    closed: 'Сбор закрыт',
     cancelled: 'Сбор отменён',
   },
   pages: {

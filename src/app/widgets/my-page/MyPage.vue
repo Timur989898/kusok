@@ -67,8 +67,10 @@ const numberOf = (pizzaId: string) =>
           <dt class="my-page__total">{{ copy.money.total }}</dt>
           <dd class="my-page__total"><UiMoney :rubles="money.line.totalRubles" /></dd>
         </dl>
-        <p v-if="!pending && open" class="my-page__soft">{{ copy.money.capNoteFilled }}</p>
+        <p v-if="!open" class="my-page__soft">{{ copy.money.frozen }}</p>
+        <p v-else-if="!pending" class="my-page__soft">{{ copy.money.capNoteFilled }}</p>
       </template>
+      <p v-else-if="!open" class="my-page__soft">{{ copy.money.nothingToPay }}</p>
       <p v-else class="my-page__soft">
         {{ money.pendingPizzas.length > 0 ? copy.money.pendingOnly : copy.money.nothingYet }}
       </p>

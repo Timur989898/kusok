@@ -32,7 +32,13 @@ onBeforeUnmount(() => document.documentElement.style.removeProperty('--bottom-ba
       <span class="bottom-bar__cart">{{
         count > 0 ? copy.cart.count(count) : copy.cart.myPage
       }}</span>
-      <span v-if="money && money.capWithCart.rubles > 0" class="bottom-bar__cap">
+      <span v-if="money && !open" class="bottom-bar__cap">
+        <template v-if="money.line">
+          {{ copy.money.total }} <UiMoney :rubles="money.line.totalRubles" />
+        </template>
+        <template v-else>{{ copy.money.nothingToPay }}</template>
+      </span>
+      <span v-else-if="money && money.capWithCart.rubles > 0" class="bottom-bar__cap">
         {{ copy.money.cap }} <UiMoney :rubles="money.capWithCart.rubles" />
       </span>
     </button>
