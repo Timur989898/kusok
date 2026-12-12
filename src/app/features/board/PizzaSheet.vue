@@ -9,12 +9,15 @@ import {
   takenCount,
   takenSlices,
   type MenuItemId,
+  type Person,
   type PersonId,
 } from '@/domain'
+import type { SliceLook } from '@/app/entities/pizza/lib'
 import PizzaSvg from '@/app/entities/pizza/ui/PizzaSvg.vue'
 import FillingPicker from '@/app/features/pick-filling/FillingPicker.vue'
 import { useApi } from '@/app/shared/api'
 import { copy, errorText } from '@/app/shared/copy'
+import { keepIfSame } from '@/app/shared/lib/same'
 import { usePeopleStore } from '@/app/entities/person/model'
 import UiAvatar from '@/app/shared/ui/UiAvatar.vue'
 import UiButton from '@/app/shared/ui/UiButton.vue'
@@ -87,8 +90,12 @@ watch(
   },
   { flush: 'post' },
 )
-const looks = computed(() => (pizza.value ? board.looksFor(pizza.value) : []))
-const owners = computed(() => (pizza.value ? board.ownersFor(pizza.value) : []))
+const looks = computed((previous?: readonly SliceLook[]) =>
+  keepIfSame(previous, pizza.value ? board.looksFor(pizza.value) : []),
+)
+const owners = computed((previous?: readonly (Person | undefined)[]) =>
+  keepIfSame(previous, pizza.value ? board.ownersFor(pizza.value) : []),
+)
 const editable = computed(() => board.state.value?.collection.status === 'open')
 
 const halves = computed(() => {

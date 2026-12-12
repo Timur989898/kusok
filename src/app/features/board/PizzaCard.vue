@@ -6,12 +6,15 @@ import {
   MENU,
   pizzaStatus,
   takenSlices,
+  type Person,
   type PizzaStatus,
   type PizzaWithSlices,
 } from '@/domain'
+import type { SliceLook } from '@/app/entities/pizza/lib'
 import PizzaSvg from '@/app/entities/pizza/ui/PizzaSvg.vue'
 import { copy } from '@/app/shared/copy'
 import { DESKTOP, useMediaQuery } from '@/app/shared/lib/media'
+import { keepIfSame } from '@/app/shared/lib/same'
 import UiSlicesRing from '@/app/shared/ui/UiSlicesRing.vue'
 import UiSticker from '@/app/shared/ui/UiSticker.vue'
 import type { StickerTone } from '@/app/shared/ui/tones'
@@ -44,8 +47,13 @@ const fillings = computed(() => {
   if (!first || !second) return []
   return first.id === second.id ? [first] : [first, second]
 })
-const looks = computed(() => board.looksFor(props.pizza))
-const owners = computed(() => board.ownersFor(props.pizza))
+// A cart change elsewhere on the board leaves this pizza's looks equal: keep them, skip the re-render.
+const looks = computed((previous?: readonly SliceLook[]) =>
+  keepIfSame(previous, board.looksFor(props.pizza)),
+)
+const owners = computed((previous?: readonly (Person | undefined)[]) =>
+  keepIfSame(previous, board.ownersFor(props.pizza)),
+)
 const missing = computed(() => Math.max(0, MENU.rules.minSlicesToOrder - taken.value))
 const isOpen = computed(() => board.state.value?.collection.status === 'open')
 /** After closing the status becomes a stamp on the pizza itself (CLAUDE.md → экраны). */
