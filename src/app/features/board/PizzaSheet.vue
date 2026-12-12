@@ -48,7 +48,9 @@ const pizza = computed(() => findPizza(shownId.value))
 // The big pizza grows out of its card and goes back into it (CLAUDE.md → экраны).
 const bigPizza = ref<HTMLElement>()
 const appear = ref<'slide' | 'fade'>('slide')
-let flyFrom: { origin: HTMLElement; rect: DOMRect } | null = null
+// The card keeps its own pizza while the copy flies: it sits under the backdrop anyway,
+// and an empty card flashing behind the sheet looks broken.
+let flyFrom: DOMRect | null = null
 
 /** The card's pizza, if it is on screen to fly from. */
 function originOf(id: string): HTMLElement | null {
@@ -63,14 +65,14 @@ watch(pizzaId, (id, previous) => {
   if (id !== null) shownId.value = id
   if (id !== null && previous === null) {
     const origin = originOf(id)
-    flyFrom = origin ? { origin, rect: origin.getBoundingClientRect() } : null
+    flyFrom = origin ? origin.getBoundingClientRect() : null
     appear.value = origin ? 'fade' : 'slide'
   } else if (id === null && previous !== null) {
     const origin = originOf(previous)
     const big = bigPizza.value
     appear.value = origin && big ? 'fade' : 'slide'
     if (origin && big) {
-      void fly(big, big.getBoundingClientRect(), origin.getBoundingClientRect(), [big, origin])
+      void fly(big, big.getBoundingClientRect(), origin.getBoundingClientRect(), [big])
     }
   }
 })
@@ -79,9 +81,9 @@ watch(
   bigPizza,
   (element) => {
     if (!element || !flyFrom) return
-    const { origin, rect } = flyFrom
+    const rect = flyFrom
     flyFrom = null
-    void fly(element, rect, element.getBoundingClientRect(), [element, origin])
+    void fly(element, rect, element.getBoundingClientRect(), [element])
   },
   { flush: 'post' },
 )
