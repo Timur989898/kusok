@@ -88,7 +88,13 @@ async function confirm(): Promise<void> {
       </p>
       <p class="confirm__note">{{ copy.confirm.onlyDown }}</p>
       <p v-if="money.nextTier" class="confirm__note">
-        {{ copy.confirm.nextTier(money.nextTier.percent, formatRubles(money.nextTier.rubles)) }}
+        {{
+          copy.confirm.nextTier(
+            money.nextTier.percent,
+            formatRubles(money.nextTier.rubles),
+            money.nextTier.missing,
+          )
+        }}
       </p>
       <p v-for="note in pendingNotes" :key="note" class="confirm__note">{{ note }}</p>
       <p class="confirm__warning">{{ copy.confirm.irreversible }}</p>

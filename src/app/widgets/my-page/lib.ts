@@ -46,8 +46,12 @@ export interface MyMoney {
   readonly capWithCart: Cap
   /** My not-yet-filled pizzas, cart included — they carry the neighbour-half exception. */
   readonly pendingPizzas: readonly PizzaWithSlices[]
-  /** The next discount tier and roughly what I'd pay with it, if there is one. */
-  readonly nextTier?: { readonly percent: number; readonly rubles: number }
+  /** The next discount tier, how many more pizzas it needs, and roughly what I'd pay with it. */
+  readonly nextTier?: {
+    readonly percent: number
+    readonly missing: number
+    readonly rubles: number
+  }
 }
 
 /** Everything «Моя страница» shows about my money, from the shared domain rules. */
@@ -76,6 +80,7 @@ export function myMoney(
     tier && previewLine
       ? {
           percent: tier.percent,
+          missing: tier.fromPizzas - previewBill.filledPizzaIds.length,
           rubles: Number(
             ceil(
               div(

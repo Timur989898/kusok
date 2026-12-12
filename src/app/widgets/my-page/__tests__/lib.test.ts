@@ -47,7 +47,8 @@ describe('myMoney', () => {
 
     expect(money.line).toBeUndefined()
     expect(money.capWithCart.rubles).toBeGreaterThan(0)
-    expect(money.nextTier?.percent).toBe(10)
+    // With my slice the mushroom fills: 3 pizzas, −5%. −10% needs 5 — two more.
+    expect(money.nextTier).toMatchObject({ percent: 10, missing: 2 })
   })
 })
 
