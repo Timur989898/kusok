@@ -249,3 +249,36 @@ describe('reset', () => {
     expect(feed.published.at(-1)).toEqual({ type: 'reset' })
   })
 })
+
+describe('demo', () => {
+  it('plays a Friday in progress and a closed one through the usual rules', async () => {
+    const { server } = await setup()
+
+    const demo = await server.createDemo()
+    if (!demo.ok) throw new Error(demo.error.code)
+
+    const open = await server.getCollection(demo.data.openId)
+    expect(open?.collection.status).toBe('open')
+    expect(open?.pizzas.map((pizza) => pizza.slices.filter(Boolean).length)).toEqual([7, 5, 6, 2])
+    expect(new Set(open?.confirmations.map((c) => c.personId)).size).toBe(10)
+
+    const closed = await server.getCollection(demo.data.closedId)
+    expect(closed?.collection.status).toBe('awaiting_payment')
+    expect(closed?.settlement?.bill.people.map((person) => person.personId)).toEqual([
+      'borya',
+      'igor',
+      'anya',
+      'lev',
+      'masha',
+      'dasha',
+    ])
+  })
+
+  it('can run again, making new collections', async () => {
+    const { server } = await setup()
+    await server.createDemo()
+
+    expect((await server.createDemo()).ok).toBe(true)
+    expect(await server.listCollections()).toHaveLength(4)
+  })
+})

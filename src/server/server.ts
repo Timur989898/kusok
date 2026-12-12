@@ -39,6 +39,7 @@ import {
   type Timestamp,
 } from '@/domain'
 import type { Clock, IdSource } from './deps'
+import { createDemo } from './demo'
 import type { ChangeFeed } from './feed'
 import { ensureSeeded } from './seed'
 import type { KusokDb } from './storage/db'
@@ -159,7 +160,7 @@ export function createServer({ db, menu, clock, ids, feed }: ServerDeps) {
     })
   }
 
-  return {
+  const server = {
     /** Seeds the people from data/people.json on the first run. */
     init: () => ensureSeeded(db, clock),
 
@@ -378,6 +379,12 @@ export function createServer({ db, menu, clock, ids, feed }: ServerDeps) {
       await ensureSeeded(db, clock)
       feed.publish({ type: 'reset' })
     },
+  }
+
+  return {
+    ...server,
+    /** «Демо-сбор»: ordinary commands played by people from people.json, see demo.ts. */
+    createDemo: () => createDemo(server),
   }
 }
 
