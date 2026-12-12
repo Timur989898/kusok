@@ -4,17 +4,22 @@ import { useRouter } from 'vue-router'
 
 import { collectionNow, TIME, type Result } from '@/domain'
 import { useCollectionStore } from '@/app/entities/collection/model'
+import { useDemo } from '@/app/features/demo/useDemo'
 import { useApi } from '@/app/shared/api'
 import { copy, errorText } from '@/app/shared/copy'
 import UiButton from '@/app/shared/ui/UiButton.vue'
 import UiSheet from '@/app/shared/ui/UiSheet.vue'
 import { useToastStore } from '@/app/shared/ui/toast/model'
 
-/** «Панель проверки»: time travel for the open collection and a clean slate. Not a product feature. */
+/**
+ * «Панель проверки»: time travel for the open collection, the demo and a clean slate.
+ * Not a product feature.
+ */
 const api = useApi()
 const router = useRouter()
 const collection = useCollectionStore()
 const toasts = useToastStore()
+const demo = useDemo()
 
 const open = ref(false)
 const confirmingReset = ref(false)
@@ -45,6 +50,10 @@ const moves = computed(() => [
   { label: copy.dev.toBell, ms: () => msToDeadline() },
 ])
 
+async function runDemo(): Promise<void> {
+  if (await demo.start()) open.value = false
+}
+
 async function reset(): Promise<void> {
   await api.dev.resetAll()
   open.value = false
@@ -74,6 +83,13 @@ async function reset(): Promise<void> {
           {{ move.label }}
         </UiButton>
       </div>
+    </section>
+    <section class="dev-panel__section">
+      <h3 class="dev-panel__heading">{{ copy.dev.demo }}</h3>
+      <p class="dev-panel__hint">{{ copy.dev.demoHint }}</p>
+      <UiButton variant="secondary" :disabled="demo.busy.value" @click="runDemo">
+        {{ copy.dev.demo }}
+      </UiButton>
     </section>
     <section class="dev-panel__section">
       <UiButton v-if="!confirmingReset" variant="ghost" @click="confirmingReset = true">

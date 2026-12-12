@@ -6,12 +6,15 @@ import { isMember } from '@/app/entities/collection/lib'
 import { useCollectionsStore } from '@/app/entities/collection/model'
 import CollectionCard from '@/app/entities/collection/ui/CollectionCard.vue'
 import { useSessionStore } from '@/app/entities/session/model'
+import { useDemo } from '@/app/features/demo/useDemo'
 import { copy } from '@/app/shared/copy'
+import UiButton from '@/app/shared/ui/UiButton.vue'
 import UiSegmented from '@/app/shared/ui/UiSegmented.vue'
 import AppHeader from '@/app/widgets/app-header/AppHeader.vue'
 
 const collections = useCollectionsStore()
 const session = useSessionStore()
+const demo = useDemo()
 
 type Tab = 'all' | 'mine'
 const tab = ref<Tab>('all')
@@ -50,6 +53,14 @@ onMounted(() => void collections.load())
         {{ tab === 'mine' ? copy.collections.emptyMine : copy.collections.empty }}
       </p>
       <p class="collections__empty-hint">{{ copy.collections.emptyHint }}</p>
+      <UiButton
+        v-if="tab === 'all'"
+        variant="secondary"
+        :disabled="demo.busy.value"
+        @click="demo.start()"
+      >
+        {{ copy.collections.demo }}
+      </UiButton>
     </section>
 
     <RouterLink :to="{ name: 'new-collection' }" class="collections__create">
@@ -78,6 +89,7 @@ onMounted(() => void collections.load())
 .collections__empty {
   display: grid;
   gap: var(--space-2);
+  justify-items: center;
   padding: var(--space-7) var(--space-4);
   text-align: center;
 }
