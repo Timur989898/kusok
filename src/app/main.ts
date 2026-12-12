@@ -15,6 +15,10 @@ import { useSessionStore } from './entities/session/model'
 import { keepSessionValid, startLiveSync } from './sync'
 
 async function bootstrap(): Promise<void> {
+  // Ask for the font now, not when the first text appears after the database opens: on a reload it
+  // comes from the cache before the first frame, so the fallback font doesn't flash. Nothing waits.
+  void document.fonts?.load('1em "Nunito Variable"', 'Кусок 0 ₽').catch(() => undefined)
+
   const pinia = createPinia()
   pinia.use(piniaPluginPersistedstate)
   const app = createApp(App).use(pinia)
