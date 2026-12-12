@@ -16,6 +16,17 @@
   --c-danger: #ff5a5f;
   --c-orphan: #c9c5d6;
   --c-focus: #5b8def;
+  --c-overlay: rgb(43 42 51 / 40%);
+
+  /* People: soft backgrounds behind emoji avatars; text on them stays --c-ink */
+  --c-person-0: #ffe3d3;
+  --c-person-1: #dff3e4;
+  --c-person-2: #e3ecff;
+  --c-person-3: #fff1c7;
+  --c-person-4: #f3e1ff;
+  --c-person-5: #d9f4f4;
+  --c-person-6: #ffe0ea;
+  --c-person-7: #e9f1d2;
 
   /* Spacing, 4px scale */
   --space-1: 4px;
@@ -35,6 +46,7 @@
   /* Shadows: never animated directly — fade a pseudo-element that carries them */
   --shadow-soft: 0 1px 2px rgb(43 42 51 / 6%), 0 4px 12px rgb(43 42 51 / 8%);
   --shadow-lift: 0 2px 4px rgb(43 42 51 / 8%), 0 10px 24px rgb(43 42 51 / 12%);
+  --shadow-sheet: 0 -8px 32px rgb(43 42 51 / 16%);
 
   /* Typography */
   --font-body: 'Nunito Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -54,4 +66,9 @@
   --grid-size: 24px;
   --content-max: 1600px;
   --sidebar-w: 360px;
+
+  /* Layers */
+  --z-panel: 40;
+  --z-sheet: 50;
+  --z-toast: 60;
 }
