@@ -1,5 +1,7 @@
 /** Error codes shared by domain rules and the API. Texts for them live in app/shared/copy. */
 export type ErrorCode =
+  | 'COLLECTION_NOT_FOUND'
+  | 'UNKNOWN_PERSON'
   | 'COLLECTION_CLOSED'
   | 'WRONG_STATUS'
   | 'NOT_HOST'
