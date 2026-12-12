@@ -1,10 +1,7 @@
 <script setup lang="ts">
-withDefaults(
-  defineProps<{
-    tone?: 'neutral' | 'accent' | 'ok' | 'danger' | 'me' | 'muted'
-  }>(),
-  { tone: 'neutral' },
-)
+import type { StickerTone } from './tones'
+
+withDefaults(defineProps<{ tone?: StickerTone }>(), { tone: 'neutral' })
 </script>
 
 <template>
