@@ -76,6 +76,184 @@ export const copy = {
     resetYes: 'Да, стереть',
     resetDone: 'Тетрадка чистая',
   },
+  /** Status names exactly as in docs/STATES.md — reviewers compare the screen with the schema. */
+  status: {
+    collection: {
+      open: 'Идёт сбор',
+      awaiting_payment: 'Ожидает оплаты',
+      paid: 'Оплачен',
+      failed: 'Не состоялся',
+      cancelled: 'Отменён',
+    },
+    pizza: {
+      empty: 'Пустая',
+      filling: 'Набирается',
+      filled: 'Набрана',
+      ordered: 'Едет',
+      dropped: 'Не едет',
+    },
+    slice: {
+      free: 'Свободен',
+      taken: 'Занят',
+      ordered: 'В заказе',
+      orphan: 'Ничей',
+      dropped: 'Не едет',
+    },
+    participant: {
+      viewer: 'Смотрит',
+      participant: 'Участник',
+      debtor: 'Должен хосту',
+      no_pizza: 'Без пиццы',
+    },
+    failReason: {
+      no_pizzas: 'Ни одна пицца не набралась.',
+      too_few_people:
+        'Нас меньше трёх. Приложение собирает от трёх человек — вдвоём закажите сами (жёсткое требование задачи).',
+    },
+  },
+  collections: {
+    tabs: { mine: 'Мои', all: 'Все' },
+    create: '+ Новый сбор',
+    empty: 'Тетрадка пустая.',
+    emptyMine: 'Ты пока ни в одном сборе.',
+    emptyHint: 'Открой сбор — и пусть класс выбирает куски.',
+    host: 'хост',
+    pizzas: (count: number) => `${count} ${plural(count, 'пицца', 'пиццы', 'пицц')}`,
+    filled: (count: number) => `набрано ${count}`,
+    people: (count: number) => `${count} ${plural(count, 'участник', 'участника', 'участников')}`,
+    orderTotal: 'Заказ',
+  },
+  createCollection: {
+    title: 'Название',
+    titlePlaceholder: (example: string) => `Например: «${example}»`,
+    duration: 'Сколько собираем',
+    hours: (hours: number) => `${hours} ч`,
+    host: (name: string) => `Хостом будешь ты — ${name}. Передать роль можно потом.`,
+    submit: 'Открыть сбор',
+    created: 'Сбор открыт — пусть класс выбирает куски!',
+  },
+  board: {
+    pizza: (number: number) => `Пицца №${number}`,
+    vegetarian: 'вегетарианская',
+    progress: (taken: number) => `${taken}/8`,
+    needMore: (count: number) => `до заказа ещё ${count}`,
+    slice: (index: number, status: string, owner?: string) =>
+      `Кусок ${index + 1}: ${status}${owner ? `, ${owner}` : ''}`,
+    addPizza: '+ Пицца',
+    pizzaLimit: 'Уже 10 пицц — не облопаетесь?',
+    emptyPizzaFirst: (number: number) => `Сначала пустая пицца №${number}`,
+    emptyHalfFirst: (number: number) => `Сначала свободная половина в №${number}`,
+    owners: 'Кто что взял',
+    slices: (count: number) => `${count} ${plural(count, 'кусок', 'куска', 'кусков')}`,
+    perSlice: 'за кусок',
+    changeFilling: 'Сменить начинку',
+    deletePizza: 'Убрать пиццу',
+    deleted: 'Пицца убрана',
+    changed: 'Начинка сменилась',
+    droppedFromCart: 'Куски выпали из корзины: пиццу убрали или половину перевыбрали.',
+    alreadyMine: 'Это уже твой кусок.',
+    takenBy: (name: string) => `Кусок уже занят: ${name}. Выбери свободный.`,
+    closed: 'Сбор закрыт — куски больше не выбираются.',
+    pizzas: (count: number) => `Пицц ${count}/10`,
+    discountNow: (percent: number) => `скидка −${percent}%`,
+    toNextDiscount: (percent: number, missing: number) =>
+      `до −${percent}% ещё ${missing} ${plural(missing, 'пицца', 'пиццы', 'пицц')}`,
+    people: (count: number) => `Участников ${count}/30`,
+    missing: 'Такого сбора нет — может, его стёрли ластиком.',
+    toList: 'К списку сборов',
+  },
+  addPizza: {
+    title: 'Новая пицца',
+    whole: 'Целая',
+    halves: 'Половинки',
+    first: 'Первая половина',
+    second: 'Вторая половина',
+    filling: 'Начинка',
+    vegOnly: 'Только вегетарианские',
+    wholeOnly: 'только целой',
+    submit: 'Добавить пиццу',
+    added: (number: number) => `Пицца №${number} на доске`,
+    goThere: 'Открыть её',
+  },
+  cart: {
+    empty: 'Выбери куски на пиццах',
+    count: (count: number) => `🛒 ${count} ${plural(count, 'кусок', 'куска', 'кусков')}`,
+    confirm: 'Подтвердить',
+    myPage: 'Моя страница',
+    conflict: 'уже занят',
+    conflictCount: (count: number) =>
+      `${count} ${plural(count, 'уже занят', 'уже заняты', 'уже заняты')}`,
+    clear: 'Очистить',
+    title: 'Корзина',
+  },
+  money: {
+    own: 'Мои куски',
+    orphans: 'Доплата за недобор',
+    discount: (percent: number) => (percent > 0 ? `Скидка −${percent}%` : 'Скидка'),
+    delivery: 'Доставка',
+    total: 'Итог',
+    cap: 'Не больше',
+    capNoteFilled: 'Может стать меньше; вырасти — только на 1 ₽ из-за округления.',
+    capNotePending:
+      'Пока твоя пицца не набрана, сумма может вырасти, если кто-то сменит начинку пустой половины рядом, и ещё на 1 ₽ из-за округления.',
+    nothingYet: 'Пока ты ничего не подтвердил — платить не за что.',
+    pendingOnly: 'Твои пиццы ещё не набрались: итог появится, когда наберутся.',
+  },
+  confirm: {
+    title: 'Подтверждаешь?',
+    irreversible: 'Отменить нельзя: подтверждённые куски — твои, даже если передумаешь.',
+    capAfter: 'Заплатишь не больше',
+    onlyDown: 'Дальше сумма может только уменьшиться.',
+    nextTier: (percent: number, rubles: string) =>
+      `Если наберётся ещё пицца и скидка станет −${percent}%, будет около ${rubles}.`,
+    pending: (number: number, taken: number) =>
+      `Пицца №${number} пока ${taken}/8: если к звонку не наберётся 6, она не поедет — и платить за неё не придётся.`,
+    submit: 'Подтверждаю',
+    done: 'Куски твои!',
+  },
+  log: {
+    title: 'Мой лог',
+    empty: 'Пока тихо.',
+    you: 'Ты',
+    someone: 'Кто-то',
+    created: 'Сбор открыт',
+    confirmed: (who: string, count: number, number: number) =>
+      `${who}: +${count} ${plural(count, 'кусок', 'куска', 'кусков')} в пицце №${number}`,
+    pizzaAdded: (who: string, number: number) => `${who}: новая пицца №${number}`,
+    halvesChanged: (who: string, number: number) => `${who}: новая начинка в пицце №${number}`,
+    pizzaDeleted: (who: string, number: number) => `${who}: пицца №${number} убрана`,
+    deadlineChanged: 'Хост сдвинул звонок',
+    closed: 'Звонок! Сбор закрыт — заказ уходит',
+    failed: 'Звонок! Сбор не состоялся',
+    cancelled: 'Хост отменил сбор',
+    hostTransferred: (name: string) => `Хостом теперь ${name}`,
+    paid: 'Хост оплатил заказ',
+    clockAdvanced: (minutes: number) => `Перемотка на ${minutes} мин`,
+    pizzaFilled: (number: number) => `Пицца №${number} набралась`,
+    discount: (before: number, after: number) => `Скидка: −${before}% → −${after}%`,
+    total: (before: string, after: string) => `Итог: ${before} → ${after}`,
+    cap: (before: string, after: string) => `Потолок: ${before} → ${after}`,
+  },
+  host: {
+    menu: 'Действия хоста',
+    title: 'Ты хост',
+    deadline: 'Звонок через',
+    minutes: (minutes: number) => (minutes < 60 ? `${minutes} мин` : `${minutes / 60} ч`),
+    deadlineMoved: 'Звонок сдвинут',
+    closeNow: 'Закрыть сейчас',
+    willDrop: 'Не поедут:',
+    nothingDrops: 'Все пиццы набраны — поедут.',
+    closeYes: 'Закрыть и заказать',
+    cancel: 'Отменить сбор',
+    cancelWarn: (count: number) =>
+      `У ${count} ${plural(count, 'человека', 'человек', 'человек')} есть подтверждённые куски — их выбор пропадёт.`,
+    cancelYes: 'Да, отменить',
+    transfer: 'Передать роль хоста',
+    transferNobody: 'Передать некому: ни у кого больше нет кусков.',
+    transferred: (name: string) => `Хостом теперь ${name}`,
+    closed: 'Сбор закрыт',
+    cancelled: 'Сбор отменён',
+  },
   pages: {
     collections: { title: 'Сборы' },
     newCollection: { title: 'Новый сбор' },
@@ -83,5 +261,15 @@ export const copy = {
   },
   errors,
 } as const
+
+/** Russian plural: 1 пицца, 2 пиццы, 5 пицц. */
+export function plural(count: number, one: string, few: string, many: string): string {
+  const tens = count % 100
+  const units = count % 10
+  if (tens >= 11 && tens <= 14) return many
+  if (units === 1) return one
+  if (units >= 2 && units <= 4) return few
+  return many
+}
 
 export const errorText = (error: DomainError): string => errors[error.code]
