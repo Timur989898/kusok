@@ -61,7 +61,7 @@ const stamped = computed(() => status.value === 'ordered' || status.value === 'd
 </script>
 
 <template>
-  <article class="pizza-card" :class="`pizza-card--${status}`">
+  <article class="pizza-card" :class="[`pizza-card--${status}`, { 'pizza-card--tap': !desktop }]">
     <header class="pizza-card__head">
       <h3 class="pizza-card__title">{{ copy.board.pizza(pizza.number) }}</h3>
       <UiSticker v-if="!stamped" :tone="TONE[status]">{{ copy.status.pizza[status] }}</UiSticker>
@@ -76,30 +76,18 @@ const stamped = computed(() => status.value === 'ordered' || status.value === 'd
       </template>
     </p>
 
-    <div v-if="desktop" class="pizza-card__pizza">
+    <div class="pizza-card__pizza">
       <PizzaSvg
         :pizza="pizza"
         :looks="looks"
         :owners="owners"
-        :interactive="isOpen"
+        :interactive="desktop && isOpen"
         @toggle="(index) => board.toggle(pizza, index)"
       />
       <span v-if="stamped" class="pizza-card__stamp" :class="`pizza-card__stamp--${status}`">
         {{ copy.status.pizza[status] }}
       </span>
     </div>
-    <button
-      v-else
-      type="button"
-      class="pizza-card__pizza pizza-card__pizza--button"
-      :aria-label="copy.board.pizza(pizza.number)"
-      @click="emit('open', pizza.id)"
-    >
-      <PizzaSvg :pizza="pizza" :looks="looks" :owners="owners" />
-      <span v-if="stamped" class="pizza-card__stamp" :class="`pizza-card__stamp--${status}`">
-        {{ copy.status.pizza[status] }}
-      </span>
-    </button>
 
     <footer class="pizza-card__foot">
       <UiSlicesRing :taken="taken" />
@@ -110,11 +98,21 @@ const stamped = computed(() => status.value === 'ordered' || status.value === 'd
         ⋯
       </button>
     </footer>
+
+    <!-- Phones: the whole card opens the big pizza — one button laid over it, not a click on the card. -->
+    <button
+      v-if="!desktop"
+      type="button"
+      class="pizza-card__open"
+      :aria-label="copy.board.pizza(pizza.number)"
+      @click="emit('open', pizza.id)"
+    />
   </article>
 </template>
 
 <style scoped>
 .pizza-card {
+  position: relative;
   display: grid;
   gap: var(--space-2);
   align-content: start;
@@ -195,16 +193,27 @@ const stamped = computed(() => status.value === 'ordered' || status.value === 'd
   }
 }
 
-.pizza-card__pizza--button {
-  display: block;
+.pizza-card__open {
+  position: absolute;
+  inset: 0;
   padding: 0;
   border: none;
+  border-radius: inherit;
   background: transparent;
+  cursor: pointer;
+}
+
+.pizza-card__open:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.pizza-card--tap {
   transition: transform var(--dur-fast) var(--ease-out);
 }
 
-.pizza-card__pizza--button:active {
-  transform: scale(0.96);
+.pizza-card--tap:active {
+  transform: scale(0.98);
 }
 
 .pizza-card__foot {
