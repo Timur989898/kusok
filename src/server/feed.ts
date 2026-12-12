@@ -1,12 +1,4 @@
-import type { CollectionId } from '@/domain'
-
-/** A signal that something changed — never the data itself: listeners refetch. */
-export type Change =
-  | { readonly type: 'collection'; readonly collectionId: CollectionId; readonly version: number }
-  | { readonly type: 'people' }
-  | { readonly type: 'reset' }
-
-export type ChangeListener = (change: Change) => void
+import type { Change, ChangeListener } from '@/domain'
 
 /** Push channel from the server to every open tab. On a real backend — SSE or WebSocket. */
 export interface ChangeFeed {

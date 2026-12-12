@@ -1,13 +1,7 @@
-import type {
-  CollectionId,
-  FailReason,
-  MenuItemId,
-  MoneyEffect,
-  PersonId,
-  PizzaId,
-  SliceRef,
-  Timestamp,
-} from '@/domain'
+import type { MenuItemId } from './catalog/menu'
+import type { PersonId } from './money'
+import type { CollectionId, FailReason, PizzaId, SliceRef, Timestamp } from './model'
+import type { MoneyEffect } from './rules/effects'
 
 type Halves = readonly [MenuItemId, MenuItemId]
 
@@ -60,3 +54,11 @@ export interface EventRecord {
   /** How it touched each participant's money — their personal log. */
   readonly effects: readonly MoneyEffect[]
 }
+
+/** A signal that something changed — never the data itself: listeners refetch. */
+export type Change =
+  | { readonly type: 'collection'; readonly collectionId: CollectionId; readonly version: number }
+  | { readonly type: 'people' }
+  | { readonly type: 'reset' }
+
+export type ChangeListener = (change: Change) => void

@@ -1,7 +1,6 @@
 import Dexie, { type DexieOptions, type EntityTable, type Table } from 'dexie'
 
-import type { Collection, Confirmation, Person, Pizza, Settlement } from '@/domain'
-import type { EventRecord } from '../events'
+import type { Collection, Confirmation, EventRecord, Person, Pizza, Settlement } from '@/domain'
 
 /** A confirmed slice. The key [pizzaId, index] makes a second owner impossible at the storage level. */
 export interface SliceRecord {

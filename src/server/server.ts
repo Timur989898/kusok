@@ -18,12 +18,15 @@ import {
   TIME,
   validateCollectionDraft,
   validatePersonDraft,
+  type Change,
   type Collection,
   type CollectionDraft,
+  type CollectionEvent,
   type CollectionId,
   type CollectionState,
   type Confirmation,
   type DomainError,
+  type EventRecord,
   type Menu,
   type MenuItemId,
   type Person,
@@ -36,8 +39,7 @@ import {
   type Timestamp,
 } from '@/domain'
 import type { Clock, IdSource } from './deps'
-import type { CollectionEvent, EventRecord } from './events'
-import type { Change, ChangeFeed } from './feed'
+import type { ChangeFeed } from './feed'
 import { ensureSeeded } from './seed'
 import type { KusokDb } from './storage/db'
 import { loadAllStates, loadCollectionState } from './storage/state'

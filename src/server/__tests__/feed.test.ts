@@ -1,7 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest'
 
-import { createBroadcastFeed, type Change } from '../feed'
+import type { Change } from '@/domain'
+
+import { createBroadcastFeed } from '../feed'
 
 describe('createBroadcastFeed', () => {
   it('delivers a change once to this tab and once to another tab', async () => {
