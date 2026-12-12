@@ -21,6 +21,7 @@ import UiButton from '@/app/shared/ui/UiButton.vue'
 import UiMoney from '@/app/shared/ui/UiMoney.vue'
 import UiSheet from '@/app/shared/ui/UiSheet.vue'
 import { useToastStore } from '@/app/shared/ui/toast/model'
+import { fly, prefersReducedMotion } from '@/app/shared/motion'
 import { useBoard } from './useBoard'
 
 /** The big pizza: pick slices, see who took what, give an empty half a filling. */
@@ -31,14 +32,58 @@ const toasts = useToastStore()
 const board = useBoard()
 const people = usePeopleStore()
 
+const findPizza = (id: string | null) =>
+  id === null ? undefined : board.state.value?.pizzas.find((candidate) => candidate.id === id)
+
 const open = computed({
-  get: () => pizzaId.value !== null && pizza.value !== undefined,
+  get: () => findPizza(pizzaId.value) !== undefined,
   set: (value: boolean) => {
     if (!value) pizzaId.value = null
   },
 })
-const pizza = computed(() =>
-  board.state.value?.pizzas.find((candidate) => candidate.id === pizzaId.value),
+/** Stays on the last pizza while the sheet closes, so it doesn't go blank on the way out. */
+const shownId = ref<string | null>(pizzaId.value)
+const pizza = computed(() => findPizza(shownId.value))
+
+// The big pizza grows out of its card and goes back into it (CLAUDE.md → экраны).
+const bigPizza = ref<HTMLElement>()
+const appear = ref<'slide' | 'fade'>('slide')
+let flyFrom: { origin: HTMLElement; rect: DOMRect } | null = null
+
+/** The card's pizza, if it is on screen to fly from. */
+function originOf(id: string): HTMLElement | null {
+  if (prefersReducedMotion()) return null
+  const origin = document.querySelector<HTMLElement>(`[data-pizza-origin="${CSS.escape(id)}"]`)
+  if (!origin) return null
+  const rect = origin.getBoundingClientRect()
+  return rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight ? origin : null
+}
+
+watch(pizzaId, (id, previous) => {
+  if (id !== null) shownId.value = id
+  if (id !== null && previous === null) {
+    const origin = originOf(id)
+    flyFrom = origin ? { origin, rect: origin.getBoundingClientRect() } : null
+    appear.value = origin ? 'fade' : 'slide'
+  } else if (id === null && previous !== null) {
+    const origin = originOf(previous)
+    const big = bigPizza.value
+    appear.value = origin && big ? 'fade' : 'slide'
+    if (origin && big) {
+      void fly(big, big.getBoundingClientRect(), origin.getBoundingClientRect(), [big, origin])
+    }
+  }
+})
+
+watch(
+  bigPizza,
+  (element) => {
+    if (!element || !flyFrom) return
+    const { origin, rect } = flyFrom
+    flyFrom = null
+    void fly(element, rect, element.getBoundingClientRect(), [element, origin])
+  },
+  { flush: 'post' },
 )
 const looks = computed(() => (pizza.value ? board.looksFor(pizza.value) : []))
 const owners = computed(() => (pizza.value ? board.ownersFor(pizza.value) : []))
@@ -103,9 +148,13 @@ async function remove(): Promise<void> {
 </script>
 
 <template>
-  <UiSheet v-model:open="open" :title="pizza ? copy.board.pizza(pizza.number) : ''">
+  <UiSheet
+    v-model:open="open"
+    :title="pizza ? copy.board.pizza(pizza.number) : ''"
+    :appear="appear"
+  >
     <div v-if="pizza" class="pizza-sheet">
-      <div class="pizza-sheet__pizza">
+      <div ref="bigPizza" class="pizza-sheet__pizza">
         <PizzaSvg
           :pizza="pizza"
           :looks="looks"
