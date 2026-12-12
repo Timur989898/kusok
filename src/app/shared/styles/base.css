@@ -57,6 +57,11 @@ svg {
   outline-offset: 2px;
 }
 
+/* An open sheet keeps the page behind it still. */
+html.is-sheet-open {
+  overflow: hidden;
+}
+
 .page {
   max-width: var(--content-max);
   margin: 0 auto;
