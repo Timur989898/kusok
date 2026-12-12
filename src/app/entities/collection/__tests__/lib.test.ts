@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { makeState } from '@/domain/rules/__tests__/helpers'
-import { reuseUnchanged } from '../lib'
+import { isMember, reuseUnchanged } from '../lib'
 
 describe('reuseUnchanged', () => {
   const previous = makeState({
@@ -41,5 +41,15 @@ describe('reuseUnchanged', () => {
     const other = { ...previous, collection: { ...previous.collection, id: 'c2' } }
 
     expect(reuseUnchanged(previous, other)).toBe(other)
+  })
+})
+
+describe('isMember', () => {
+  it('counts the host and people with confirmed slices as «мои»', () => {
+    const state = makeState({ hostId: 'H', pizzas: [['margherita', 'AB.. ....']] })
+
+    expect(isMember(state, 'H')).toBe(true)
+    expect(isMember(state, 'B')).toBe(true)
+    expect(isMember(state, 'Z')).toBe(false)
   })
 })

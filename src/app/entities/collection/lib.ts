@@ -1,4 +1,23 @@
-import type { CollectionState, PizzaWithSlices } from '@/domain'
+import {
+  participants,
+  type CollectionState,
+  type CollectionStatus,
+  type PersonId,
+  type PizzaWithSlices,
+} from '@/domain'
+import type { StickerTone } from '@/app/shared/ui/tones'
+
+/** «Мои»: collections I host or have confirmed slices in. */
+export const isMember = (state: CollectionState, personId: PersonId): boolean =>
+  state.collection.hostId === personId || participants(state).includes(personId)
+
+export const COLLECTION_TONE: Readonly<Record<CollectionStatus, StickerTone>> = {
+  open: 'accent',
+  awaiting_payment: 'me',
+  paid: 'ok',
+  failed: 'muted',
+  cancelled: 'muted',
+}
 
 const samePizza = (a: PizzaWithSlices, b: PizzaWithSlices): boolean =>
   a.number === b.number &&
