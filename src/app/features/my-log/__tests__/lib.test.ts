@@ -59,4 +59,28 @@ describe('personalLog', () => {
 
     expect(log[0]?.title).toBe('Ты: +1 кусок в пицце №1')
   })
+
+  it('tells me at closing which of my pizzas do not go', () => {
+    const closing = record(4, {
+      actorId: null,
+      event: {
+        type: 'collection_closed',
+        status: 'awaiting_payment',
+        orderedPizzaIds: ['p1'],
+        droppedPizzaIds: ['p2', 'p3'],
+      },
+      effects: [],
+    })
+    const numbers = new Map([
+      ['p1', 1],
+      ['p2', 2],
+      ['p3', 3],
+    ])
+
+    const log = personalLog([...events, closing], 'igor', people, numbers, new Set(['p1', 'p2']))
+
+    expect(log[0]?.title).toBe('Звонок! Сбор закрыт — заказ уходит')
+    expect(log[0]?.lines).toHaveLength(1)
+    expect(log[0]?.lines[0]).toContain('Пицца №2 не едет')
+  })
 })

@@ -29,6 +29,8 @@ export function personalLog(
   me: PersonId,
   people: ReadonlyMap<PersonId, Person>,
   pizzaNumbers: ReadonlyMap<PizzaId, number>,
+  /** Pizzas where I have confirmed slices: closing tells me which of them don't go. */
+  myPizzaIds: ReadonlySet<PizzaId> = new Set(),
 ): LogEntry[] {
   const nameOf = (id: PersonId | null): string =>
     id === me ? copy.log.you : ((id && people.get(id)?.name) ?? copy.log.someone)
@@ -56,6 +58,7 @@ export function personalLog(
 
     const who = nameOf(record.actorId)
     const event = record.event
+    const lines = mine.map(lineOf)
     let title: string
     let emoji = emojiOf(record.actorId)
     switch (event.type) {
@@ -81,6 +84,9 @@ export function personalLog(
       case 'collection_closed':
         title = event.status === 'awaiting_payment' ? copy.log.closed : copy.log.failed
         emoji = '🔔'
+        for (const pizzaId of event.droppedPizzaIds) {
+          if (myPizzaIds.has(pizzaId)) lines.push(`🚫 ${copy.log.pizzaDropped(number(pizzaId))}`)
+        }
         break
       case 'collection_cancelled':
         title = copy.log.cancelled
@@ -99,7 +105,7 @@ export function personalLog(
         emoji = '⏩'
         break
     }
-    entries.push({ seq: record.seq, emoji, title, lines: mine.map(lineOf) })
+    entries.push({ seq: record.seq, emoji, title, lines })
   }
   return entries.reverse()
 }

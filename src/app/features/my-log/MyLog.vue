@@ -18,6 +18,11 @@ const entries = computed(() =>
     session.personId,
     people.byId,
     new Map((collection.state?.pizzas ?? []).map((pizza) => [pizza.id, pizza.number])),
+    new Set(
+      (collection.state?.pizzas ?? [])
+        .filter((pizza) => pizza.slices.includes(session.personId))
+        .map((pizza) => pizza.id),
+    ),
   ),
 )
 </script>
