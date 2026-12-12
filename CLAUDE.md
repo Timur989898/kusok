@@ -15,7 +15,7 @@ Vue 3 + TypeScript (strict), Vite, Vue Router, Pinia + pinia-plugin-persistedsta
 - `pnpm dev` / `pnpm build` / `pnpm preview`
 - `pnpm test` — разовый прогон Vitest, `pnpm test:unit` — режим наблюдения
 - `pnpm lint` / `pnpm type-check`
-- `vercel --prod` — деплой из консоли; SPA-fallback на `index.html` в `vercel.json`
+- Деплой — автоматически из `main` через интеграцию Vercel с GitHub: https://kusok-phi.vercel.app. SPA-fallback на `index.html` в `vercel.json`
 
 ## Архитектура
 
