@@ -1,13 +1,23 @@
 const round = (value: number): number => Math.round(value * 100) / 100
 
-function point(center: number, radius: number, degrees: number): string {
+/** A point at `degrees` clockwise from 12 o'clock, `radius` away from (center, center). */
+export function polar(center: number, radius: number, degrees: number): { x: number; y: number } {
   const radians = ((degrees - 90) * Math.PI) / 180
-  return `${round(center + radius * Math.cos(radians))} ${round(center + radius * Math.sin(radians))}`
+  return {
+    x: round(center + radius * Math.cos(radians)),
+    y: round(center + radius * Math.sin(radians)),
+  }
+}
+
+function point(center: number, radius: number, degrees: number): string {
+  const { x, y } = polar(center, radius, degrees)
+  return `${x} ${y}`
 }
 
 /**
  * SVG path of one slice in a ring of `count` slices, clockwise from 12 o'clock.
  * `inner` = 0 gives a pizza wedge; a positive one gives a ring segment. `gap` is in degrees.
+ * The center defaults to (outer, outer), so the ring fits a box of 2 × outer.
  */
 export function slicePath(
   index: number,
@@ -15,8 +25,8 @@ export function slicePath(
   outer: number,
   inner: number,
   gap = 0,
+  center = outer,
 ): string {
-  const center = outer
   const step = 360 / count
   const start = index * step + gap / 2
   const end = (index + 1) * step - gap / 2
