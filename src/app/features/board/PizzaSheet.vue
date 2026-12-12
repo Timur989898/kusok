@@ -155,6 +155,8 @@ async function remove(): Promise<void> {
     :title="pizza ? copy.board.pizza(pizza.number) : ''"
     :appear="appear"
   >
+    <!-- The bottom bar with «Подтвердить» stays under the sheet, so the page passes it in here. -->
+    <template v-if="editable && $slots.footer" #footer><slot name="footer" /></template>
     <div v-if="pizza" class="pizza-sheet">
       <div ref="bigPizza" class="pizza-sheet__pizza">
         <PizzaSvg

@@ -18,6 +18,7 @@ import { useToastStore } from '@/app/shared/ui/toast/model'
 import AppHeader from '@/app/widgets/app-header/AppHeader.vue'
 import PizzaBoard from '@/app/widgets/board/PizzaBoard.vue'
 import CollectionHeaderDetails from '@/app/widgets/collection-header/CollectionHeaderDetails.vue'
+import CartBar from '@/app/widgets/my-page/CartBar.vue'
 import MyBottomBar from '@/app/widgets/my-page/MyBottomBar.vue'
 import MyPage from '@/app/widgets/my-page/MyPage.vue'
 import SettlementPanel from '@/app/widgets/settlement/SettlementPanel.vue'
@@ -98,6 +99,7 @@ function onDue(): void {
 
 function openConfirm(): void {
   myPageOpen.value = false
+  openPizzaId.value = null
   confirmOpen.value = true
 }
 </script>
@@ -134,7 +136,9 @@ function openConfirm(): void {
   <UiSheet v-if="!desktop" v-model:open="myPageOpen" :title="copy.cart.myPage">
     <MyPage @confirm="openConfirm" />
   </UiSheet>
-  <PizzaSheet v-model:pizza-id="openPizzaId" />
+  <PizzaSheet v-model:pizza-id="openPizzaId">
+    <template #footer><CartBar :opens-page="false" @confirm="openConfirm" /></template>
+  </PizzaSheet>
   <AddPizzaSheet v-model:open="addOpen" @open-pizza="openPizzaId = $event" />
   <ConfirmSheet v-model:open="confirmOpen" />
   <HostSheet v-model:open="hostOpen" />
