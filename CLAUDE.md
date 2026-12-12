@@ -28,9 +28,11 @@ src/
   app/       Vue, облегчённый FSD: pages / widgets / features / entities / shared. Точка входа — src/app/main.ts.
 ```
 
-Где что лежит в `domain/`: расчёт денег — `money/`, правила команд и статусы — `rules/`, сущности — `model.ts`, коды ошибок — `result.ts`.
+Где что лежит в `domain/`: расчёт денег — `money/`, правила команд и статусы — `rules/`, сущности — `model.ts`, события и сигналы изменений — `events.ts`, коды ошибок — `result.ts`.
 
-Где что лежит в `server/`: команды — `server.ts`, схема Dexie — `storage/db.ts`, сигналы вкладкам — `feed.ts`, события с последствиями для личного лога — `events.ts`.
+Где что лежит в `server/`: команды — `server.ts`, схема Dexie — `storage/db.ts`, рассылка сигналов вкладкам — `feed.ts`.
+
+Где что лежит в `api/`: контракт — `contract.ts`, реализация через сервер во вкладке — `local/`; кто действует, API берёт из сессии через `actorId()`.
 
 Тесты — в `__tests__/` рядом с кодом: так настроены tsconfig и ESLint.
 
