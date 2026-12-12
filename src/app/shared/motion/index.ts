@@ -41,53 +41,6 @@ export const bump = (element: Element): void =>
     },
   )
 
-const transformTo = (base: DOMRect, rect: DOMRect): string =>
-  `translate(${rect.left - base.left}px, ${rect.top - base.top}px) scale(${rect.width / base.width})`
-
-/**
- * «Grows out of the card» (FLIP): a copy of `element` flies above everything from one box to
- * another, while the real elements in `hide` wait invisible. Only transform; nothing at all for
- * people who asked for less motion. Resolves when the copy is gone.
- */
-export function fly(
-  element: HTMLElement,
-  from: DOMRect,
-  to: DOMRect,
-  hide: readonly HTMLElement[],
-): Promise<void> {
-  if (prefersReducedMotion() || typeof element.animate !== 'function') return Promise.resolve()
-  const base = element.getBoundingClientRect()
-  if (base.width === 0) return Promise.resolve()
-
-  const ghost = element.cloneNode(true) as HTMLElement
-  ghost.setAttribute('aria-hidden', 'true')
-  ghost.removeAttribute('id')
-  Object.assign(ghost.style, {
-    position: 'fixed',
-    left: `${base.left}px`,
-    top: `${base.top}px`,
-    width: `${base.width}px`,
-    height: `${base.height}px`,
-    margin: '0',
-    zIndex: 'calc(var(--z-sheet) + 1)',
-    pointerEvents: 'none',
-    transformOrigin: '0 0',
-    visibility: 'visible',
-  })
-  document.body.append(ghost)
-  for (const hidden of hide) hidden.style.visibility = 'hidden'
-
-  const animation = ghost.animate(
-    [{ transform: transformTo(base, from) }, { transform: transformTo(base, to) }],
-    { duration: MOTION.slow, easing: MOTION.easeOut, fill: 'forwards' },
-  )
-  const cleanUp = () => {
-    ghost.remove()
-    for (const hidden of hide) hidden.style.visibility = ''
-  }
-  return animation.finished.then(cleanUp, cleanUp)
-}
-
 /**
  * TransitionGroup `@before-leave`: a leaving item keeps its box but leaves the flow, so the rest
  * move to their new places smoothly instead of jumping when it is finally removed.

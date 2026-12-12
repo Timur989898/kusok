@@ -76,7 +76,7 @@ const stamped = computed(() => status.value === 'ordered' || status.value === 'd
       </template>
     </p>
 
-    <div v-if="desktop" class="pizza-card__pizza" :data-pizza-origin="pizza.id">
+    <div v-if="desktop" class="pizza-card__pizza">
       <PizzaSvg
         :pizza="pizza"
         :looks="looks"
@@ -92,7 +92,6 @@ const stamped = computed(() => status.value === 'ordered' || status.value === 'd
       v-else
       type="button"
       class="pizza-card__pizza pizza-card__pizza--button"
-      :data-pizza-origin="pizza.id"
       :aria-label="copy.board.pizza(pizza.number)"
       @click="emit('open', pizza.id)"
     >

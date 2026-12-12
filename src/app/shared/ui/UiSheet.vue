@@ -6,9 +6,8 @@ import { copy } from '@/app/shared/copy'
 /**
  * A bottom sheet on phones and tablets, a centered dialog from 1024 px.
  * Esc and the backdrop close it; focus returns to whatever opened it.
- * `appear="fade"` — no slide: something else flies into it (the big pizza out of its card).
  */
-withDefaults(defineProps<{ title: string; appear?: 'slide' | 'fade' }>(), { appear: 'slide' })
+defineProps<{ title: string }>()
 const open = defineModel<boolean>('open', { required: true })
 
 const titleId = useId()
@@ -40,12 +39,7 @@ function onKeydown(event: KeyboardEvent): void {
 <template>
   <Teleport to="body">
     <Transition name="ui-sheet" :duration="320">
-      <div
-        v-if="open"
-        class="ui-sheet"
-        :class="{ 'ui-sheet--fade': appear === 'fade' }"
-        @keydown="onKeydown"
-      >
+      <div v-if="open" class="ui-sheet" @keydown="onKeydown">
         <div class="ui-sheet__backdrop" @click="open = false" />
         <section
           ref="panel"
@@ -166,12 +160,6 @@ function onKeydown(event: KeyboardEvent): void {
   transform: translateY(100%);
 }
 
-.ui-sheet--fade.ui-sheet-enter-from .ui-sheet__panel,
-.ui-sheet--fade.ui-sheet-leave-to .ui-sheet__panel {
-  transform: none;
-  opacity: 0;
-}
-
 @media (min-width: 1024px) {
   .ui-sheet {
     align-items: center;
@@ -188,11 +176,6 @@ function onKeydown(event: KeyboardEvent): void {
   .ui-sheet-leave-to .ui-sheet__panel {
     transform: translateY(16px) scale(0.98);
     opacity: 0;
-  }
-
-  .ui-sheet--fade.ui-sheet-enter-from .ui-sheet__panel,
-  .ui-sheet--fade.ui-sheet-leave-to .ui-sheet__panel {
-    transform: none;
   }
 }
 

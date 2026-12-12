@@ -24,7 +24,6 @@ import UiButton from '@/app/shared/ui/UiButton.vue'
 import UiMoney from '@/app/shared/ui/UiMoney.vue'
 import UiSheet from '@/app/shared/ui/UiSheet.vue'
 import { useToastStore } from '@/app/shared/ui/toast/model'
-import { fly, prefersReducedMotion } from '@/app/shared/motion'
 import { useBoard } from './useBoard'
 
 /** The big pizza: pick slices, see who took what, give an empty half a filling. */
@@ -48,48 +47,10 @@ const open = computed({
 const shownId = ref<string | null>(pizzaId.value)
 const pizza = computed(() => findPizza(shownId.value))
 
-// The big pizza grows out of its card and goes back into it (CLAUDE.md → экраны).
-const bigPizza = ref<HTMLElement>()
-const appear = ref<'slide' | 'fade'>('slide')
-// The card keeps its own pizza while the copy flies: it sits under the backdrop anyway,
-// and an empty card flashing behind the sheet looks broken.
-let flyFrom: DOMRect | null = null
-
-/** The card's pizza, if it is on screen to fly from. */
-function originOf(id: string): HTMLElement | null {
-  if (prefersReducedMotion()) return null
-  const origin = document.querySelector<HTMLElement>(`[data-pizza-origin="${CSS.escape(id)}"]`)
-  if (!origin) return null
-  const rect = origin.getBoundingClientRect()
-  return rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight ? origin : null
-}
-
-watch(pizzaId, (id, previous) => {
+watch(pizzaId, (id) => {
   if (id !== null) shownId.value = id
-  if (id !== null && previous === null) {
-    const origin = originOf(id)
-    flyFrom = origin ? origin.getBoundingClientRect() : null
-    appear.value = origin ? 'fade' : 'slide'
-  } else if (id === null && previous !== null) {
-    const origin = originOf(previous)
-    const big = bigPizza.value
-    appear.value = origin && big ? 'fade' : 'slide'
-    if (origin && big) {
-      void fly(big, big.getBoundingClientRect(), origin.getBoundingClientRect(), [big])
-    }
-  }
 })
 
-watch(
-  bigPizza,
-  (element) => {
-    if (!element || !flyFrom) return
-    const rect = flyFrom
-    flyFrom = null
-    void fly(element, rect, element.getBoundingClientRect(), [element])
-  },
-  { flush: 'post' },
-)
 const looks = computed((previous?: readonly SliceLook[]) =>
   keepIfSame(previous, pizza.value ? board.looksFor(pizza.value) : []),
 )
@@ -157,15 +118,11 @@ async function remove(): Promise<void> {
 </script>
 
 <template>
-  <UiSheet
-    v-model:open="open"
-    :title="pizza ? copy.board.pizza(pizza.number) : ''"
-    :appear="appear"
-  >
+  <UiSheet v-model:open="open" :title="pizza ? copy.board.pizza(pizza.number) : ''">
     <!-- The bottom bar with «Подтвердить» stays under the sheet, so the page passes it in here. -->
     <template v-if="editable && $slots.footer" #footer><slot name="footer" /></template>
     <div v-if="pizza" class="pizza-sheet">
-      <div ref="bigPizza" class="pizza-sheet__pizza">
+      <div class="pizza-sheet__pizza">
         <PizzaSvg
           :pizza="pizza"
           :looks="looks"
