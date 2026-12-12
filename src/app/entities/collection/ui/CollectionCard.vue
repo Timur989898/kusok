@@ -48,9 +48,9 @@ const peopleCount = computed(() => participants(props.state).length)
         :deadline-at="collection.deadlineAt"
         :clock-offset="collection.clockOffset"
       />
-      <span v-else-if="state.settlement">
+      <span v-else-if="state.settlement" class="collection-card__total">
         <span class="collection-card__soft">{{ copy.collections.orderTotal }}</span>
-        <strong> <UiMoney :rubles="state.settlement.bill.orderTotalRubles" /></strong>
+        <strong><UiMoney :rubles="state.settlement.bill.orderTotalRubles" /></strong>
       </span>
       <span v-else-if="collection.failReason" class="collection-card__soft">
         {{ copy.status.failReason[collection.failReason] }}
@@ -111,6 +111,11 @@ const peopleCount = computed(() => participants(props.state).length)
   align-items: center;
   gap: var(--space-1) var(--space-2);
   font-size: var(--text-s);
+}
+
+.collection-card__total {
+  display: inline-flex;
+  gap: var(--space-1);
 }
 
 .collection-card__soft {
