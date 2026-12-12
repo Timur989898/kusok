@@ -28,6 +28,8 @@ src/
   app/       Vue, облегчённый FSD: pages / widgets / features / entities / shared. Точка входа — src/app/main.ts.
 ```
 
+Где что лежит в `domain/`: расчёт денег — `money/`, правила команд и статусы — `rules/`, сущности — `model.ts`, коды ошибок — `result.ts`.
+
 Тесты — в `__tests__/` рядом с кодом: так настроены tsconfig и ESLint.
 
 Импорты (проверяет ESLint): `domain` → ничего; `server` → `domain`; `api` → `domain`, local-реализация → `server`; `app` → `api` и чистые функции `domain`. `app` никогда не импортирует `server`.
