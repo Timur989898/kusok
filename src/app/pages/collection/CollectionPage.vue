@@ -165,7 +165,9 @@ function openConfirm(): void {
   font-size: var(--text-l);
 }
 
+/* Across both desktop columns, so the notice sits in the middle of the page. */
 .collection-page__missing {
+  grid-column: 1 / -1;
   display: grid;
   gap: var(--space-3);
   justify-items: center;
