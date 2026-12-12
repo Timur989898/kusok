@@ -36,6 +36,24 @@
   --c-filling-four_cheese: #fff0b0;
   --c-filling-hawaiian: #fbe7a2;
 
+  /* Pizza drawing: flat, no shading. Crust, bases and toppings. */
+  --c-crust: #e9a35a;
+  --c-sauce: #e4573d;
+  --c-cheese: #ffd36e;
+  --c-cheese-pale: #ffe9a6;
+  --c-bbq: #eda04e;
+  --c-mozzarella: #fff8ea;
+  --c-basil: #3f9a4a;
+  --c-pepperoni: #c93a2b;
+  --c-mushroom: #b98a5e;
+  --c-mushroom-stem: #ead7bb;
+  --c-chicken: #f6dfb8;
+  --c-onion: #9c3f78;
+  --c-cheddar: #ffa53d;
+  --c-blue-cheese: #dfe6f0;
+  --c-pineapple: #ffe24a;
+  --c-ham: #f49a9a;
+
   /* Spacing, 4px scale */
   --space-1: 4px;
   --space-2: 8px;
