@@ -28,6 +28,14 @@
   --c-person-6: #ffe0ea;
   --c-person-7: #e9f1d2;
 
+  /* Fillings: the dough tint of a free slice, by menu id */
+  --c-filling-margherita: #ffd8c2;
+  --c-filling-pepperoni: #ffc4b4;
+  --c-filling-mushroom: #eadfcd;
+  --c-filling-bbq_chicken: #f3cfa8;
+  --c-filling-four_cheese: #fff0b0;
+  --c-filling-hawaiian: #fbe7a2;
+
   /* Spacing, 4px scale */
   --space-1: 4px;
   --space-2: 8px;
