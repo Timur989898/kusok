@@ -11,6 +11,7 @@ html {
 
 /* Notebook page: static grid, no background-attachment: fixed (it repaints on scroll on phones). */
 body {
+  min-width: var(--page-min);
   margin: 0;
   min-height: 100vh;
   min-height: 100dvh;

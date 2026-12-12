@@ -93,6 +93,8 @@
   /* Header row: 44 px controls + paddings + border; toasts appear right below it. */
   --header-h: 62px;
   --content-max: 1600px;
+  /* The narrowest real phone (iPhone SE 1st gen). Narrower windows scroll sideways instead of breaking. */
+  --page-min: 320px;
   --sidebar-w: 360px;
 
   /* Layers */
