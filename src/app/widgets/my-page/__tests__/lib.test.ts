@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest'
+
+import { frac, MENU } from '@/domain'
+import { makeState } from '@/domain/rules/__tests__/helpers'
+import { myMoney, withCart } from '../lib'
+
+describe('withCart', () => {
+  it('pretends my free cart slices are confirmed, leaving taken ones alone', () => {
+    const state = makeState({ pizzas: [['margherita', 'B... ....']] })
+
+    const preview = withCart(state, 'A', [
+      { pizzaId: 'p1', index: 0 },
+      { pizzaId: 'p1', index: 1 },
+    ])
+
+    expect(preview.pizzas[0]?.slices.slice(0, 3)).toEqual(['B', 'A', null])
+    expect(state.pizzas[0]?.slices[1]).toBeNull()
+  })
+})
+
+describe('myMoney', () => {
+  it('has a bill line only for slices in filled pizzas, and a cap for the rest', () => {
+    const state = makeState({
+      pizzas: [
+        ['margherita', 'AAAA BB..'],
+        ['pepperoni', 'A... ....'],
+      ],
+    })
+
+    const money = myMoney(state, MENU, 'A', [])
+
+    expect(money.line?.subtotal).toEqual(frac(46_000))
+    expect(money.pendingPizzas.map((pizza) => pizza.id)).toEqual(['p2'])
+    expect(money.cap.rubles).toBeGreaterThan(money.line!.totalRubles)
+  })
+
+  it('previews the cap with my cart and the next discount tier', () => {
+    const state = makeState({
+      pizzas: [
+        ['margherita', 'BBBB BBBB'],
+        ['pepperoni', 'CCCC CCCC'],
+        ['mushroom', 'AAAA A...'],
+      ],
+    })
+
+    const money = myMoney(state, MENU, 'A', [{ pizzaId: 'p3', index: 5 }])
+
+    expect(money.line).toBeUndefined()
+    expect(money.capWithCart.rubles).toBeGreaterThan(0)
+    expect(money.nextTier?.percent).toBe(10)
+  })
+})
