@@ -30,6 +30,8 @@ src/
 
 Где что лежит в `domain/`: расчёт денег — `money/`, правила команд и статусы — `rules/`, сущности — `model.ts`, коды ошибок — `result.ts`.
 
+Где что лежит в `server/`: команды — `server.ts`, схема Dexie — `storage/db.ts`, сигналы вкладкам — `feed.ts`, события с последствиями для личного лога — `events.ts`.
+
 Тесты — в `__tests__/` рядом с кодом: так настроены tsconfig и ESLint.
 
 Импорты (проверяет ESLint): `domain` → ничего; `server` → `domain`; `api` → `domain`, local-реализация → `server`; `app` → `api` и чистые функции `domain`. `app` никогда не импортирует `server`.
