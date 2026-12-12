@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import { collectionNow, TIME, type Result } from '@/domain'
 import { useCollectionStore } from '@/app/entities/collection/model'
 import { useDemo } from '@/app/features/demo/useDemo'
+import { useIntroStore } from '@/app/features/intro/model'
 import { useApi } from '@/app/shared/api'
 import { copy, errorText } from '@/app/shared/copy'
 import UiButton from '@/app/shared/ui/UiButton.vue'
@@ -20,6 +21,7 @@ const router = useRouter()
 const collection = useCollectionStore()
 const toasts = useToastStore()
 const demo = useDemo()
+const intro = useIntroStore()
 
 const open = ref(false)
 const confirmingReset = ref(false)
@@ -59,6 +61,7 @@ async function reset(): Promise<void> {
   open.value = false
   await router.push('/')
   toasts.push(copy.dev.resetDone, { emoji: '🧽' })
+  intro.again()
 }
 </script>
 
