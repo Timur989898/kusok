@@ -66,6 +66,7 @@ export async function createLocalApi(options: LocalApiOptions): Promise<KusokApi
     dev: {
       advanceClock: (collectionId, ms) => server.advanceClock(collectionId, ms),
       resetAll: () => server.resetAll(),
+      createDemo: () => server.createDemo(),
     },
 
     subscribe: (listener) => feed.subscribe(listener),

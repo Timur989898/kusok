@@ -53,6 +53,10 @@ export interface KusokApi {
   readonly dev: {
     advanceClock(collectionId: CollectionId, ms: number): Promise<Result<void>>
     resetAll(): Promise<void>
+    /** «Демо-сбор»: a Friday in progress and a closed one, made by the usual commands. */
+    createDemo(): Promise<
+      Result<{ readonly openId: CollectionId; readonly closedId: CollectionId }>
+    >
   }
 
   /** Signals about changes from this and other tabs. Returns unsubscribe. */
