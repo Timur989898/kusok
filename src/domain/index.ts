@@ -1,4 +1,5 @@
 export * from './catalog/menu'
+export * from './catalog/people'
 export * from './money'
 export * from './model'
 export * from './result'
