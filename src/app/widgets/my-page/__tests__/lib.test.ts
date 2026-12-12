@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { frac, MENU } from '@/domain'
-import { makeState } from '@/domain/rules/__tests__/helpers'
+import { closed, makeState } from '@/domain/rules/__tests__/helpers'
 import { myMoney, withCart } from '../lib'
 
 describe('withCart', () => {
@@ -48,5 +48,21 @@ describe('myMoney', () => {
     expect(money.line).toBeUndefined()
     expect(money.capWithCart.rubles).toBeGreaterThan(0)
     expect(money.nextTier?.percent).toBe(10)
+  })
+})
+
+describe('myMoney after closing', () => {
+  it('takes my line from the frozen bill', () => {
+    const state = closed(makeState({ pizzas: [['margherita', 'AAAA BBCC']] }))
+
+    expect(state.collection.status).toBe('awaiting_payment')
+    expect(myMoney(state, MENU, 'B', []).line?.totalRubles).toBe(245)
+  })
+
+  it('has nothing to pay when the collection did not happen', () => {
+    const state = closed(makeState({ pizzas: [['margherita', 'AAAA BBB.']] }))
+
+    expect(state.collection.status).toBe('failed')
+    expect(myMoney(state, MENU, 'A', []).line).toBeUndefined()
   })
 })

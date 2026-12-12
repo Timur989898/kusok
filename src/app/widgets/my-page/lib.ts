@@ -58,7 +58,12 @@ export function myMoney(
   cart: readonly SliceRef[],
 ): MyMoney {
   const order = participants(state)
-  const bill = computeBill(menu, { pizzas: state.pizzas, confirmationOrder: order })
+  const live = computeBill(menu, { pizzas: state.pizzas, confirmationOrder: order })
+  // After closing the bill is frozen; a failed or cancelled collection has nobody to pay.
+  const bill =
+    state.collection.status === 'open'
+      ? live
+      : (state.settlement?.bill ?? { ...live, discountPercent: 0, people: [] })
   const preview = withCart(state, me, cart)
   const previewOrder = order.includes(me) ? order : [...order, me]
   const previewBill = computeBill(menu, { pizzas: preview.pizzas, confirmationOrder: previewOrder })
