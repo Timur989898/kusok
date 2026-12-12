@@ -87,3 +87,20 @@ export function fly(
   }
   return animation.finished.then(cleanUp, cleanUp)
 }
+
+/**
+ * TransitionGroup `@before-leave`: a leaving item keeps its box but leaves the flow, so the rest
+ * move to their new places smoothly instead of jumping when it is finally removed.
+ * The list needs `position: relative`.
+ */
+export function holdPlace(element: Element): void {
+  if (!(element instanceof HTMLElement)) return
+  const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = element
+  Object.assign(element.style, {
+    position: 'absolute',
+    left: `${offsetLeft}px`,
+    top: `${offsetTop}px`,
+    width: `${offsetWidth}px`,
+    height: `${offsetHeight}px`,
+  })
+}

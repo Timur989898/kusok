@@ -8,6 +8,7 @@ import CollectionCard from '@/app/entities/collection/ui/CollectionCard.vue'
 import { useSessionStore } from '@/app/entities/session/model'
 import { useDemo } from '@/app/features/demo/useDemo'
 import { copy } from '@/app/shared/copy'
+import { holdPlace } from '@/app/shared/motion'
 import UiButton from '@/app/shared/ui/UiButton.vue'
 import UiSegmented from '@/app/shared/ui/UiSegmented.vue'
 import AppHeader from '@/app/widgets/app-header/AppHeader.vue'
@@ -42,6 +43,7 @@ onMounted(() => void collections.load())
       tag="ul"
       name="collections"
       class="collections__list"
+      @before-leave="holdPlace"
     >
       <li v-for="state in visible" :key="state.collection.id">
         <CollectionCard :state="state" />
@@ -80,6 +82,7 @@ onMounted(() => void collections.load())
 }
 
 .collections__list {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
