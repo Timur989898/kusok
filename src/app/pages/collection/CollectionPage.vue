@@ -10,7 +10,6 @@ import { useCartStore } from '@/app/features/cart/model'
 import ConfirmSheet from '@/app/features/confirm-cart/ConfirmSheet.vue'
 import HostSheet from '@/app/features/host-actions/HostSheet.vue'
 import { copy } from '@/app/shared/copy'
-import { formatRubles } from '@/app/shared/lib/format'
 import { DESKTOP, useMediaQuery } from '@/app/shared/lib/media'
 import UiSheet from '@/app/shared/ui/UiSheet.vue'
 import { useToastStore } from '@/app/shared/ui/toast/model'
@@ -61,12 +60,12 @@ watch([state, () => session.personId], ([current]) => {
   }
 })
 
-// Closing seen live, in any tab: the host hears what to pay (DECISIONS.md → дедлайн).
+// Closing seen live: viewers of this screen hear it here; the host hears it from sync.ts, on any screen.
 watch(
   [() => state.value?.collection.id, () => state.value?.collection.status],
   ([id, status], [previousId, previousStatus]) => {
     if (!state.value || id !== previousId || previousStatus !== 'open' || status === 'open') return
-    toasts.push(closingText(state.value.settlement?.bill.orderTotalRubles), { emoji: '🔔' })
+    if (!isHost.value) toasts.push(closingText(), { emoji: '🔔' })
   },
 )
 
@@ -79,14 +78,12 @@ watch(
   },
 )
 
-function closingText(orderRubles: number | undefined): string {
+function closingText(): string {
   switch (state.value?.collection.status) {
     case 'awaiting_payment':
-      return isHost.value && orderRubles !== undefined
-        ? copy.settlement.closedHost(formatRubles(orderRubles))
-        : copy.settlement.closed
+      return copy.settlement.closed
     case 'cancelled':
-      return isHost.value ? copy.host.cancelled : copy.settlement.cancelledToast
+      return copy.settlement.cancelledToast
     default:
       return copy.settlement.closedFailed
   }

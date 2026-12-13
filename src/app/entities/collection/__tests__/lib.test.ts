@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { makeState } from '@/domain/rules/__tests__/helpers'
-import { isMember, reuseUnchanged } from '../lib'
+import { isMember, justClosed, reuseUnchanged, statusesOf } from '../lib'
 
 describe('reuseUnchanged', () => {
   const previous = makeState({
@@ -51,5 +51,29 @@ describe('isMember', () => {
     expect(isMember(state, 'H')).toBe(true)
     expect(isMember(state, 'B')).toBe(true)
     expect(isMember(state, 'Z')).toBe(false)
+  })
+})
+
+describe('justClosed', () => {
+  const withStatus = (id: string, status: 'open' | 'awaiting_payment' | 'cancelled') => {
+    const state = makeState()
+    return { ...state, collection: { ...state.collection, id, status } }
+  }
+
+  it('finds collections that left «Идёт сбор» since the last look, and only them', () => {
+    const before = statusesOf([
+      withStatus('a', 'open'),
+      withStatus('b', 'open'),
+      withStatus('c', 'cancelled'),
+    ])
+
+    const closed = justClosed(before, [
+      withStatus('a', 'awaiting_payment'),
+      withStatus('b', 'open'),
+      withStatus('c', 'cancelled'),
+      withStatus('d', 'cancelled'),
+    ])
+
+    expect(closed.map((state) => state.collection.id)).toEqual(['a'])
   })
 })

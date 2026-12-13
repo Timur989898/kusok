@@ -1,5 +1,6 @@
 import {
   participants,
+  type CollectionId,
   type CollectionState,
   type CollectionStatus,
   type PersonId,
@@ -18,6 +19,20 @@ export const COLLECTION_TONE: Readonly<Record<CollectionStatus, StickerTone>> = 
   failed: 'muted',
   cancelled: 'muted',
 }
+
+export const statusesOf = (
+  states: readonly CollectionState[],
+): Map<CollectionId, CollectionStatus> =>
+  new Map(states.map((state) => [state.collection.id, state.collection.status]))
+
+/** Collections that were «Идёт сбор» at the last look and aren't any more: closed, failed, cancelled. */
+export const justClosed = (
+  before: ReadonlyMap<CollectionId, CollectionStatus>,
+  states: readonly CollectionState[],
+): CollectionState[] =>
+  states.filter(
+    (state) => before.get(state.collection.id) === 'open' && state.collection.status !== 'open',
+  )
 
 const samePizza = (a: PizzaWithSlices, b: PizzaWithSlices): boolean =>
   a.number === b.number &&
