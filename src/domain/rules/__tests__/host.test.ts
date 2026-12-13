@@ -49,8 +49,14 @@ describe('closing and cancelling', () => {
   })
 
   it('tells the host how many people a cancel affects', () => {
-    expect(canCancel(open, 'A')).toEqual({ ok: true, data: { affectedPeople: 4 } })
-    expect(canCancel(open, 'C')).toMatchObject({ error: { code: 'NOT_HOST' } })
+    expect(canCancel(open, 'A', NOW)).toEqual({ ok: true, data: { affectedPeople: 4 } })
+    expect(canCancel(open, 'C', NOW)).toMatchObject({ error: { code: 'NOT_HOST' } })
+  })
+
+  it('does not cancel once the deadline has passed, even before the timer closes it', () => {
+    expect(canCancel(open, 'A', NOW + 2 * HOUR)).toMatchObject({
+      error: { code: 'COLLECTION_CLOSED' },
+    })
   })
 })
 
@@ -64,12 +70,14 @@ describe('canTransferHost', () => {
     expect(canTransferHost(open, 'B', 'C')).toMatchObject({ error: { code: 'NOT_HOST' } })
   })
 
-  it('after closing, hands it only to someone in the order, until it is paid', () => {
+  it('after closing, hands it to any participant until it is paid — even one without pizza', () => {
     const awaiting = closed(open)
 
     expect(awaiting.collection.status).toBe('awaiting_payment')
     expect(canTransferHost(awaiting, 'A', 'C').ok).toBe(true)
-    expect(canTransferHost(awaiting, 'A', 'D')).toMatchObject({
+    // D's mushroom didn't go, but D is still a participant (STATES.md → роль хоста).
+    expect(canTransferHost(awaiting, 'A', 'D').ok).toBe(true)
+    expect(canTransferHost(awaiting, 'A', 'Z')).toMatchObject({
       error: { code: 'NOT_A_PARTICIPANT' },
     })
     const paid = { ...awaiting, collection: { ...awaiting.collection, status: 'paid' as const } }

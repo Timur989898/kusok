@@ -32,19 +32,22 @@ export function canCloseNow(state: CollectionState, actorId: PersonId): Result<v
 
 /**
  * The only way to undo confirmations. Returns how many people it affects, for the warning.
+ * Only before the deadline: after it the collection closes by the rule, even if the timer hasn't fired.
  */
 export function canCancel(
   state: CollectionState,
   actorId: PersonId,
+  now: Timestamp,
 ): Result<{ affectedPeople: number }> {
   if (state.collection.status !== 'open') return fail('WRONG_STATUS')
+  if (!isAcceptingChanges(state, now)) return fail('COLLECTION_CLOSED')
   if (!isHost(state, actorId)) return fail('NOT_HOST')
   return ok({ affectedPeople: participants(state).length })
 }
 
 /**
- * The host role (and paying the pizzeria) can go to a participant until the order is paid.
- * After closing, only people in the order can take it.
+ * The host role (and paying the pizzeria) can go to any participant until the order is paid
+ * (STATES.md → роль хоста), including someone whose pizza didn't go.
  */
 export function canTransferHost(
   state: CollectionState,
@@ -56,11 +59,9 @@ export function canTransferHost(
   if (!isHost(state, actorId)) return fail('NOT_HOST')
   if (toPersonId === actorId) return fail('ALREADY_HOST')
 
-  const eligible =
-    status === 'open'
-      ? participants(state)
-      : (state.settlement?.bill.people.map((person) => person.personId) ?? [])
-  if (!eligible.includes(toPersonId)) return fail('NOT_A_PARTICIPANT', { personId: toPersonId })
+  if (!participants(state).includes(toPersonId)) {
+    return fail('NOT_A_PARTICIPANT', { personId: toPersonId })
+  }
   return ok(undefined)
 }
 

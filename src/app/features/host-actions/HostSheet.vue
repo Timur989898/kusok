@@ -42,11 +42,7 @@ const ownersText = (pizza: DroppedPizza): string =>
 const candidates = computed(() => {
   const current = state.value
   if (!current) return []
-  const ids =
-    current.collection.status === 'open'
-      ? participants(current)
-      : (current.settlement?.bill.people.map((person) => person.personId) ?? [])
-  return ids
+  return participants(current)
     .filter((id) => id !== current.collection.hostId)
     .map((id) => people.byId.get(id))
     .filter((person) => person !== undefined)

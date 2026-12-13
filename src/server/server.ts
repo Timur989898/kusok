@@ -331,7 +331,7 @@ export function createServer({ db, menu, clock, ids, feed }: ServerDeps) {
 
     cancel: (actorId: PersonId, collectionId: CollectionId) =>
       command<void>(collectionId, actorId, async (state, now) => {
-        const check = canCancel(state, actorId)
+        const check = canCancel(state, actorId, now)
         if (!check.ok) return passError(check)
         await db.collections.update(collectionId, { status: 'cancelled', closedAt: now })
         return done(undefined, {

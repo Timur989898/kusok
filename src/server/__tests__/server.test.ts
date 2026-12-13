@@ -282,3 +282,17 @@ describe('demo', () => {
     expect(await server.listCollections()).toHaveLength(4)
   })
 })
+
+describe('races and failures', () => {
+  it('does not let the host cancel after the deadline, before the timer has closed it', async () => {
+    const { server, id, tick } = await readyToClose()
+    tick(TIME.HOUR)
+
+    expect(await server.cancel('anya', id)).toMatchObject({
+      ok: false,
+      error: { code: 'COLLECTION_CLOSED' },
+    })
+    expect(await server.closeIfDue(id)).toEqual({ ok: true, data: { closed: true } })
+    expect((await server.getCollection(id))?.collection.status).toBe('awaiting_payment')
+  })
+})
