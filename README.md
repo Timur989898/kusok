@@ -1,5 +1,10 @@
 # Кусок
 
+<p>
+  <a href="docs/images/demo.png"><img src="docs/images/demo.png" alt="Демо-сбор: доска пицц и «Моя страница»" height="380"></a>
+  <a href="docs/images/lighthouse.png"><img src="docs/images/lighthouse.png" alt="Lighthouse: Performance, Accessibility и Best Practices — 100" height="380"></a>
+</p>
+
 ## Продукт
 
 Пятничный обед в офисе. Кто-то пишет в чат «кому пиццу?», двенадцать человек ставят плюс, заказывают четыре коробки. Две потом до вечера остывают на кухне за счёт того, кто всё это затеял.
