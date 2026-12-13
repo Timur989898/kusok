@@ -1,8 +1,10 @@
 # Кусок
 
+**[▶ Открыть прототип — kusok-phi.vercel.app](https://kusok-phi.vercel.app/)**
+
 <p>
-  <a href="docs/images/demo.png"><img src="docs/images/demo.png" alt="Демо-сбор: доска пицц и «Моя страница»" height="380"></a>
-  <a href="docs/images/lighthouse.png"><img src="docs/images/lighthouse.png" alt="Lighthouse: Performance, Accessibility и Best Practices — 100" height="380"></a>
+  <a href="docs/images/demo.png"><img src="docs/images/demo.png" alt="Демо-сбор: доска пицц и «Моя страница»" height="420"></a>
+  <a href="docs/images/lighthouse.png"><img src="docs/images/lighthouse.png" alt="Lighthouse: Performance, Accessibility и Best Practices — 100" height="420"></a>
 </p>
 
 ## Продукт
