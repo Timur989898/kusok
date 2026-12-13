@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { MENU, TIME, type SliceRef } from '@/domain'
 import { createMemoryFeed } from '../feed'
@@ -328,5 +328,18 @@ describe('races and failures', () => {
     })
     expect(await server.closeIfDue(id)).toEqual({ ok: true, data: { closed: true } })
     expect((await server.getCollection(id))?.collection.status).toBe('awaiting_payment')
+  })
+
+  it('turns a failing storage into an error code and keeps nothing of the confirmation', async () => {
+    const { server, db, id, margheritaId } = await readyToClose()
+    const add = vi
+      .spyOn(db.slices, 'add')
+      .mockRejectedValueOnce(new DOMException('No space left', 'QuotaExceededError'))
+
+    const result = await server.confirmSlices('vera', id, slices(margheritaId, 6, 7))
+
+    expect(result).toMatchObject({ ok: false, error: { code: 'STORAGE_FAILED' } })
+    expect((await server.getCollection(id))?.confirmations).toHaveLength(3)
+    add.mockRestore()
   })
 })

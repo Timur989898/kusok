@@ -43,7 +43,7 @@ import type { Clock, IdSource } from './deps'
 import { createDemo } from './demo'
 import type { ChangeFeed } from './feed'
 import { ensureSeeded } from './seed'
-import type { KusokDb } from './storage/db'
+import { isStorageError, type KusokDb } from './storage/db'
 import { loadAllStates, loadCollectionState } from './storage/state'
 
 export interface ServerDeps {
@@ -69,6 +69,18 @@ const passError = <T>(result: { readonly error: DomainError }): Result<T> => ({
 
 const done = <T>(data: T, event: CollectionEvent | null): Result<Done<T>> => ok({ data, event })
 
+/** Commands never throw (CLAUDE.md): a failing browser storage becomes an error code too. */
+async function guarded<T>(run: () => Promise<Result<T>>): Promise<Result<T>> {
+  try {
+    return await run()
+  } catch (error) {
+    // The storage key guards slices even if a check was somehow skipped: the transaction is rolled back.
+    if (error instanceof Error && error.name === 'ConstraintError') return fail('SLICE_TAKEN')
+    if (isStorageError(error)) return fail('STORAGE_FAILED')
+    throw error
+  }
+}
+
 /**
  * The backend that lives in the browser (CLAUDE.md → Архитектура). Every command is one
  * read-write transaction: load the collection → check the domain rule → write → bump the version →
@@ -92,9 +104,8 @@ export function createServer({ db, menu, clock, ids, feed }: ServerDeps) {
     work: (state: CollectionState, now: Timestamp) => Promise<Result<Done<T>>>,
   ): Promise<Result<T>> {
     let change: Change | undefined
-    let result: Result<T>
-    try {
-      result = await db.transaction('rw', collectionTables, async (): Promise<Result<T>> => {
+    const result = await guarded(() =>
+      db.transaction('rw', collectionTables, async (): Promise<Result<T>> => {
         if (actorId !== null && !(await db.people.get(actorId))) {
           return fail('UNKNOWN_PERSON', { personId: actorId })
         }
@@ -115,12 +126,8 @@ export function createServer({ db, menu, clock, ids, feed }: ServerDeps) {
         await db.events.add({ collectionId, version, at: now, actorId, event, effects })
         change = { type: 'collection', collectionId, version }
         return ok(data)
-      })
-    } catch (error) {
-      // The storage key guards slices even if a check was somehow skipped: the transaction is rolled back.
-      if (error instanceof Error && error.name === 'ConstraintError') return fail('SLICE_TAKEN')
-      throw error
-    }
+      }),
+    )
     if (change) feed.publish(change)
     return result
   }
@@ -194,13 +201,15 @@ export function createServer({ db, menu, clock, ids, feed }: ServerDeps) {
       db.events.where('collectionId').equals(collectionId).sortBy('seq'),
 
     async createPerson(draft: PersonDraft): Promise<Result<Person>> {
-      const result = await db.transaction('rw', db.people, async (): Promise<Result<Person>> => {
-        const valid = validatePersonDraft(draft, await db.people.toArray())
-        if (!valid.ok) return passError(valid)
-        const person: Person = { id: ids.next(), ...valid.data, createdAt: clock.now() }
-        await db.people.add(person)
-        return ok(person)
-      })
+      const result = await guarded(() =>
+        db.transaction('rw', db.people, async (): Promise<Result<Person>> => {
+          const valid = validatePersonDraft(draft, await db.people.toArray())
+          if (!valid.ok) return passError(valid)
+          const person: Person = { id: ids.next(), ...valid.data, createdAt: clock.now() }
+          await db.people.add(person)
+          return ok(person)
+        }),
+      )
       if (result.ok) feed.publish({ type: 'people' })
       return result
     },
@@ -219,26 +228,29 @@ export function createServer({ db, menu, clock, ids, feed }: ServerDeps) {
         status: 'open',
         version: 1,
       }
-      const result = await db.transaction(
-        'rw',
-        [db.people, db.collections, db.events],
-        async (): Promise<Result<Collection>> => {
-          if (!(await db.people.get(actorId))) return fail('UNKNOWN_PERSON', { personId: actorId })
-          await db.collections.add(collection)
-          await db.events.add({
-            collectionId: collection.id,
-            version: 1,
-            at: now,
-            actorId,
-            event: {
-              type: 'collection_created',
-              title: collection.title,
-              deadlineAt: collection.deadlineAt,
-            },
-            effects: [],
-          })
-          return ok(collection)
-        },
+      const result = await guarded(() =>
+        db.transaction(
+          'rw',
+          [db.people, db.collections, db.events],
+          async (): Promise<Result<Collection>> => {
+            if (!(await db.people.get(actorId)))
+              return fail('UNKNOWN_PERSON', { personId: actorId })
+            await db.collections.add(collection)
+            await db.events.add({
+              collectionId: collection.id,
+              version: 1,
+              at: now,
+              actorId,
+              event: {
+                type: 'collection_created',
+                title: collection.title,
+                deadlineAt: collection.deadlineAt,
+              },
+              effects: [],
+            })
+            return ok(collection)
+          },
+        ),
       )
       if (result.ok) feed.publish({ type: 'collection', collectionId: collection.id, version: 1 })
       return result

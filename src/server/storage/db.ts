@@ -2,6 +2,14 @@ import Dexie, { type DexieOptions, type EntityTable, type Table } from 'dexie'
 
 import type { Collection, Confirmation, EventRecord, Person, Pizza, Settlement } from '@/domain'
 
+/**
+ * A failure of the browser storage itself — quota, a closed or blocked database — not a bug in our
+ * code. Commands turn it into an error code; anything else still throws loudly.
+ */
+export const isStorageError = (error: unknown): boolean =>
+  error instanceof Dexie.DexieError ||
+  (typeof DOMException !== 'undefined' && error instanceof DOMException)
+
 /** A confirmed slice. The key [pizzaId, index] makes a second owner impossible at the storage level. */
 export interface SliceRecord {
   readonly pizzaId: string
