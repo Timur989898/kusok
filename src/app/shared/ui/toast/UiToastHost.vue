@@ -74,6 +74,7 @@ const store = useToastStore()
 
 .ui-toast__text {
   flex: 1;
+  min-width: 0;
   font-weight: 700;
 }
 

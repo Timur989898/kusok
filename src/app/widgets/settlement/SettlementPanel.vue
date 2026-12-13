@@ -80,7 +80,7 @@ async function markPaid(): Promise<void> {
           <p v-if="host" class="results__to">
             {{ copy.settlement.payTo }}
             <UiAvatar :emoji="host.emoji" :person-id="host.id" :label="host.name" size="s" />
-            <strong>{{ host.name }}</strong>
+            <strong class="results__name">{{ host.name }}</strong>
           </p>
         </template>
 
@@ -143,7 +143,7 @@ async function markPaid(): Promise<void> {
                     :label="people.byId.get(row.personId)?.name ?? ''"
                     size="s"
                   />
-                  {{ people.byId.get(row.personId)?.name }}
+                  <span class="results__name">{{ people.byId.get(row.personId)?.name }}</span>
                 </span>
               </td>
               <td>
@@ -151,7 +151,7 @@ async function markPaid(): Promise<void> {
                 <span v-else-if="host" class="results__person">
                   <span aria-hidden="true">→</span>
                   <UiAvatar :emoji="host.emoji" :person-id="host.id" :label="host.name" size="s" />
-                  {{ host.name }}
+                  <span class="results__name">{{ host.name }}</span>
                 </span>
               </td>
               <td class="results__num"><UiMoney :rubles="row.rubles" /></td>
@@ -181,7 +181,7 @@ async function markPaid(): Promise<void> {
             :label="people.byId.get(id)?.name ?? ''"
             size="s"
           />
-          {{ people.byId.get(id)?.name }}
+          <span class="results__name">{{ people.byId.get(id)?.name }}</span>
         </span>
       </div>
     </template>
@@ -266,6 +266,12 @@ async function markPaid(): Promise<void> {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+}
+
+/* Names wrap anywhere: a 30-letter name must not set the table's width at 320 px. */
+.results__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .results__soft {

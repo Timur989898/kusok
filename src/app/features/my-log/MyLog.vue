@@ -73,6 +73,7 @@ const entries = computed(() =>
 
 .my-log__text {
   display: grid;
+  min-width: 0;
 }
 
 .my-log__head {

@@ -133,7 +133,7 @@ function moveBell(minutes: number): void {
             "
           >
             <UiAvatar :emoji="person.emoji" :person-id="person.id" :label="person.name" size="s" />
-            {{ person.name }}
+            <span class="host__name">{{ person.name }}</span>
           </button>
         </div>
       </section>
@@ -212,6 +212,7 @@ function moveBell(minutes: number): void {
 
 .host__person {
   display: inline-flex;
+  max-width: 100%;
   align-items: center;
   gap: var(--space-2);
   min-height: 44px;
@@ -221,6 +222,11 @@ function moveBell(minutes: number): void {
   font-weight: 700;
   background: var(--c-surface);
   transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.host__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .host__person:active {

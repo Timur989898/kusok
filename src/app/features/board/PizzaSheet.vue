@@ -198,7 +198,9 @@ async function remove(): Promise<void> {
               size="s"
               :me="entry.person.id === board.me.value"
             />
-            <span>{{ entry.person?.name }} · {{ copy.board.slices(entry.count) }}</span>
+            <span class="pizza-sheet__owner-name"
+              >{{ entry.person?.name }} · {{ copy.board.slices(entry.count) }}</span
+            >
           </li>
         </ul>
       </section>
@@ -232,6 +234,11 @@ async function remove(): Promise<void> {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+}
+
+.pizza-sheet__owner-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .pizza-sheet__swatch {
