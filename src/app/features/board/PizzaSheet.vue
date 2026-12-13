@@ -68,8 +68,15 @@ const halves = computed(() => {
     price: slicePrice(MENU, current.halves[half]),
     empty: takenCount(halfSlices(MENU, current, half)) === 0,
   }))
-  return current.halves[0] === current.halves[1] ? list.slice(0, 1) : list
+  // A whole pizza shows as one line — unless one half is taken and the other is still empty and can
+  // get another filling: then each half has its own line, the empty one with «Сменить начинку».
+  const [first, second] = list
+  const splitWhole = first!.empty !== second!.empty && first!.item.halfAllowed
+  return current.halves[0] === current.halves[1] && !splitWhole ? list.slice(0, 1) : list
 })
+const sameFilling = computed(
+  () => halves.value.length > 1 && halves.value[0]?.item.id === halves.value[1]?.item.id,
+)
 
 const legend = computed(() => {
   const counts = new Map<PersonId, number>()
@@ -92,13 +99,11 @@ async function applyFilling(): Promise<void> {
   const current = pizza.value
   const state = board.state.value
   if (!current || !state || filling.value === null || editingHalf.value === null) return
-  const next: [MenuItemId, MenuItemId] =
+  // One half goes as a separate command: the other half is taken from the server, not from this tab.
+  const result =
     editingHalf.value === 'whole'
-      ? [filling.value, filling.value]
-      : editingHalf.value === 0
-        ? [filling.value, current.halves[1]]
-        : [current.halves[0], filling.value]
-  const result = await api.changeHalves(state.collection.id, current.id, next)
+      ? await api.changeHalves(state.collection.id, current.id, [filling.value, filling.value])
+      : await api.retypeHalf(state.collection.id, current.id, editingHalf.value, filling.value)
   if (result.ok) {
     toasts.push(copy.board.changed, { emoji: '🍕' })
     editingHalf.value = null
@@ -140,6 +145,9 @@ async function remove(): Promise<void> {
           />
           <span class="pizza-sheet__name">
             {{ half.item.name }}<span v-if="half.item.vegetarian"> 🌿</span>
+          </span>
+          <span v-if="sameFilling" class="pizza-sheet__soft">
+            {{ half.half === 0 ? copy.addPizza.first : copy.addPizza.second }}
           </span>
           <span class="pizza-sheet__soft"
             ><UiMoney :exact="half.price" /> {{ copy.board.perSlice }}</span
