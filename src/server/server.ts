@@ -361,9 +361,18 @@ export function createServer({ db, menu, clock, ids, feed }: ServerDeps) {
     /** Idempotent: any tab may call it on open and by a timer; only the first call closes. */
     closeIfDue,
 
+    /**
+     * Every tab calls this every couple of seconds. A cheap read picks the overdue collections first;
+     * only they get a read-write transaction, where closeIfDue checks status and time again.
+     */
     async closeAllDue(): Promise<void> {
-      const open = await db.collections.where('status').equals('open').primaryKeys()
-      for (const collectionId of open) await closeIfDue(collectionId)
+      const realNow = clock.now()
+      const due = await db.collections
+        .where('status')
+        .equals('open')
+        .filter((collection) => collectionNow(collection, realNow) >= collection.deadlineAt)
+        .primaryKeys()
+      for (const collectionId of due) await closeIfDue(collectionId)
     },
 
     cancel: (actorId: PersonId, collectionId: CollectionId) =>

@@ -343,3 +343,21 @@ describe('races and failures', () => {
     add.mockRestore()
   })
 })
+
+describe('deadline polling', () => {
+  it('closes only overdue collections and opens a write transaction only for them', async () => {
+    const { server, db, id, tick } = await readyToClose()
+    const later = await server.createCollection('anya', { title: '', durationHours: 3 })
+    if (!later.ok) throw new Error('collection')
+    tick(TIME.HOUR)
+    const transaction = vi.spyOn(db, 'transaction')
+
+    await server.closeAllDue()
+
+    const writes = transaction.mock.calls.filter(([mode]) => mode === 'rw')
+    expect(writes).toHaveLength(1)
+    expect((await server.getCollection(id))?.collection.status).toBe('awaiting_payment')
+    expect((await server.getCollection(later.data.id))?.collection.status).toBe('open')
+    transaction.mockRestore()
+  })
+})
