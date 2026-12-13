@@ -47,12 +47,13 @@ watch(
 )
 onBeforeUnmount(() => collection.leave())
 
-// Slices of a deleted pizza or a re-filled half fall out of my cart; closing empties it (DECISIONS.md).
-watch(state, (current) => {
+// Slices of a deleted pizza or a re-filled half fall out of the cart; closing empties the carts of
+// everyone on this device (DECISIONS.md). Switching person checks that person's cart too.
+watch([state, () => session.personId], ([current]) => {
   if (!current) return
   const id = current.collection.id
   if (current.collection.status !== 'open') {
-    if (cart.itemsFor(id).length > 0) cart.clear(id)
+    cart.clearCollection(id)
     return
   }
   if (cart.prune(id, current).length > 0) {

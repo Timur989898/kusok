@@ -66,3 +66,19 @@ describe('cart store', () => {
     expect(anya.itemsFor('c1')).toEqual([])
   })
 })
+
+describe('closing a collection', () => {
+  it('empties the carts of everyone for that collection, and only that one', () => {
+    tab('borya').toggle('c1', margherita(1))
+    const anya = tab('anya')
+    anya.toggle('c1', margherita(0))
+    anya.toggle('c2', margherita(2))
+
+    anya.clearCollection('c1')
+
+    expect(Object.keys(localStorage).filter((key) => key.startsWith('kusok:cart:'))).toEqual([
+      'kusok:cart:anya:c2',
+    ])
+    expect(anya.itemsFor('c2')).toEqual([margherita(2)])
+  })
+})

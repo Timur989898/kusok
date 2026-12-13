@@ -21,8 +21,8 @@ const money = computed(() =>
     ? myMoney(board.state.value, MENU, board.me.value, board.cartItems.value)
     : undefined,
 )
-const count = computed(() => board.cartItems.value.length)
 const open = computed(() => board.state.value?.collection.status === 'open')
+const count = computed(() => (open.value ? board.cartItems.value.length : 0))
 </script>
 
 <template>

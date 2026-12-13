@@ -114,6 +114,17 @@ export const useCartStore = defineStore('cart', () => {
     return dropped
   }
 
+  /** Closing empties the carts of everyone on this device for that collection, not just mine. */
+  function clearCollection(collectionId: CollectionId): void {
+    const suffix = `:${collectionId}`
+    const known = Object.keys(carts.value).filter((key) => key.endsWith(suffix))
+    if (known.length === 0) return
+    for (const key of known) localStorage.removeItem(PREFIX + key)
+    const next = { ...carts.value }
+    for (const key of known) delete next[key]
+    carts.value = next
+  }
+
   /** «Сбросить всё»: every cart on this device, including ones other tabs wrote. */
   function clearAll(): void {
     const keys: string[] = []
@@ -125,5 +136,5 @@ export const useCartStore = defineStore('cart', () => {
     carts.value = {}
   }
 
-  return { carts, itemsFor, toggle, remove, clear, prune, clearAll }
+  return { carts, itemsFor, toggle, remove, clear, prune, clearCollection, clearAll }
 })
