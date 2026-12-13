@@ -56,6 +56,13 @@ const pendingNotes = computed(() =>
   ),
 )
 
+/** «Дальше только вниз» — with the exceptions DECISIONS.md names next to the cap. */
+const capNote = computed(() =>
+  (money.value?.pendingPizzas.length ?? 0) > 0
+    ? copy.money.capNotePending
+    : copy.money.capNoteFilled,
+)
+
 async function confirm(): Promise<void> {
   const current = state.value
   if (!current || items.value.length === 0) return
@@ -93,7 +100,7 @@ async function confirm(): Promise<void> {
       <p class="confirm__cap">
         {{ copy.confirm.capAfter }} <strong><UiMoney :rubles="money.capWithCart.rubles" /></strong>
       </p>
-      <p class="confirm__note">{{ copy.confirm.onlyDown }}</p>
+      <p class="confirm__note">{{ capNote }}</p>
       <p v-if="money.nextTier" class="confirm__note">
         {{
           copy.confirm.nextTier(

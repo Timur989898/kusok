@@ -52,6 +52,21 @@ describe('myMoney', () => {
   })
 })
 
+describe('myMoney forecast', () => {
+  it('promises no next-tier price while a pizza of mine is still pending', () => {
+    // Codex's case: the next tier could be my own pizza filling — my total would grow, not drop.
+    const state = makeState({
+      pizzas: [
+        ['margherita', 'AAAA AAAA'],
+        ['mushroom', 'BBBB BBBB'],
+        ['four_cheese', 'AAAA C...'],
+      ],
+    })
+
+    expect(myMoney(state, MENU, 'A', []).nextTier).toBeUndefined()
+  })
+})
+
 describe('myMoney after closing', () => {
   it('takes my line from the frozen bill', () => {
     const state = closed(makeState({ pizzas: [['margherita', 'AAAA BBCC']] }))

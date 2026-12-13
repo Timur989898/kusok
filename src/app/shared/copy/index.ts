@@ -242,7 +242,6 @@ export const copy = {
     title: 'Подтверждаешь?',
     irreversible: 'Отменить нельзя: подтверждённые куски — твои, даже если передумаешь.',
     capAfter: 'Заплатишь не больше',
-    onlyDown: 'Дальше сумма может только уменьшиться.',
     nextTier: (percent: number, rubles: string, missing: number) =>
       `Если наберётся ещё ${missing} ${plural(missing, 'пицца', 'пиццы', 'пицц')} и скидка станет −${percent}%, будет около ${rubles}.`,
     pending: (number: number, taken: number) =>

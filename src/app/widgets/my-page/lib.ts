@@ -72,12 +72,18 @@ export function myMoney(
   const previewOrder = order.includes(me) ? order : [...order, me]
   const previewBill = computeBill(menu, { pizzas: preview.pizzas, confirmationOrder: previewOrder })
   const previewLine = previewBill.people.find((person) => person.personId === me)
+  const pendingPizzas = preview.pizzas.filter(
+    (pizza) => pizza.slices.includes(me) && !isFilled(menu, pizza),
+  )
 
+  // Only when all my pizzas are already filled: then the next tier can come only from other people's
+  // pizzas — my part gets the bigger discount and a smaller delivery share, so this is an upper bound.
+  // With a pending pizza of mine the next tier might be that very pizza, and my total would grow.
   const tier = [...menu.rules.discounts]
     .sort((a, b) => a.fromPizzas - b.fromPizzas)
     .find((candidate) => candidate.percent > previewBill.discountPercent)
   const nextTier =
-    tier && previewLine
+    tier && previewLine && pendingPizzas.length === 0
       ? {
           percent: tier.percent,
           missing: tier.fromPizzas - previewBill.filledPizzaIds.length,
@@ -97,9 +103,7 @@ export function myMoney(
     discountPercent: bill.discountPercent,
     cap: computeCap(menu, state.pizzas, me),
     capWithCart: computeCap(menu, preview.pizzas, me),
-    pendingPizzas: preview.pizzas.filter(
-      (pizza) => pizza.slices.includes(me) && !isFilled(menu, pizza),
-    ),
+    pendingPizzas,
     nextTier,
   }
 }
