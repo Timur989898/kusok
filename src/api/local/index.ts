@@ -49,6 +49,8 @@ export async function createLocalApi(options: LocalApiOptions): Promise<KusokApi
       asActor((actor) => server.addPizza(actor, collectionId, halves)),
     changeHalves: (collectionId, pizzaId, halves) =>
       asActor((actor) => server.changeHalves(actor, collectionId, pizzaId, halves)),
+    retypeHalf: (collectionId, pizzaId, half, menuItemId) =>
+      asActor((actor) => server.retypeHalf(actor, collectionId, pizzaId, half, menuItemId)),
     deletePizza: (collectionId, pizzaId) =>
       asActor((actor) => server.deletePizza(actor, collectionId, pizzaId)),
     confirmSlices: (collectionId, slices) =>

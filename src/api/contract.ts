@@ -34,7 +34,15 @@ export interface KusokApi {
   createPerson(draft: PersonDraft): Promise<Result<Person>>
   createCollection(draft: CollectionDraft): Promise<Result<Collection>>
   addPizza(collectionId: CollectionId, halves: Halves): Promise<Result<Pizza>>
+  /** Both halves of an empty pizza at once. */
   changeHalves(collectionId: CollectionId, pizzaId: PizzaId, halves: Halves): Promise<Result<void>>
+  /** One empty half; the other one stays as it is now on the server. */
+  retypeHalf(
+    collectionId: CollectionId,
+    pizzaId: PizzaId,
+    half: 0 | 1,
+    menuItemId: MenuItemId,
+  ): Promise<Result<void>>
   deletePizza(collectionId: CollectionId, pizzaId: PizzaId): Promise<Result<void>>
   confirmSlices(
     collectionId: CollectionId,

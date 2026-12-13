@@ -8,6 +8,7 @@ import {
   canConfirm,
   canDeletePizza,
   canMarkPaid,
+  canRetypeHalf,
   canTransferHost,
   closeOutcome,
   collectionNow,
@@ -122,6 +123,23 @@ export function createServer({ db, menu, clock, ids, feed }: ServerDeps) {
     }
     if (change) feed.publish(change)
     return result
+  }
+
+  async function writeHalves(
+    state: CollectionState,
+    pizzaId: PizzaId,
+    halves: Halves,
+  ): Promise<Result<Done<void>>> {
+    const pizza = state.pizzas.find((candidate) => candidate.id === pizzaId)!
+    if (pizza.halves[0] === halves[0] && pizza.halves[1] === halves[1]) return done(undefined, null)
+    await db.pizzas.update(pizzaId, { halves: [halves[0], halves[1]] })
+    return done(undefined, {
+      type: 'halves_changed',
+      pizzaId,
+      number: pizza.number,
+      before: pizza.halves,
+      after: [halves[0], halves[1]],
+    })
   }
 
   async function close(state: CollectionState, now: Timestamp): Promise<CollectionEvent> {
@@ -252,18 +270,21 @@ export function createServer({ db, menu, clock, ids, feed }: ServerDeps) {
       command<void>(collectionId, actorId, async (state, now) => {
         const check = canChangeHalves(state, menu, pizzaId, halves, now)
         if (!check.ok) return passError(check)
-        const pizza = state.pizzas.find((candidate) => candidate.id === pizzaId)!
-        if (pizza.halves[0] === halves[0] && pizza.halves[1] === halves[1]) {
-          return done(undefined, null)
-        }
-        await db.pizzas.update(pizzaId, { halves: [halves[0], halves[1]] })
-        return done(undefined, {
-          type: 'halves_changed',
-          pizzaId,
-          number: pizza.number,
-          before: pizza.halves,
-          after: [halves[0], halves[1]],
-        })
+        return writeHalves(state, pizzaId, halves)
+      }),
+
+    /** One half only: the other one is read inside the transaction (see canRetypeHalf). */
+    retypeHalf: (
+      actorId: PersonId,
+      collectionId: CollectionId,
+      pizzaId: PizzaId,
+      half: 0 | 1,
+      menuItemId: MenuItemId,
+    ) =>
+      command<void>(collectionId, actorId, async (state, now) => {
+        const check = canRetypeHalf(state, menu, pizzaId, half, menuItemId, now)
+        if (!check.ok) return passError(check)
+        return writeHalves(state, pizzaId, check.data)
       }),
 
     deletePizza: (actorId: PersonId, collectionId: CollectionId, pizzaId: PizzaId) =>

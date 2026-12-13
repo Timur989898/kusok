@@ -132,6 +132,26 @@ export function canChangeHalves(
   return ok(undefined)
 }
 
+/**
+ * Re-fill one half. The other half comes from the current state, not from the caller's snapshot:
+ * two people re-filling different halves at once don't overwrite each other.
+ */
+export function canRetypeHalf(
+  state: CollectionState,
+  menu: Menu,
+  pizzaId: PizzaId,
+  half: 0 | 1,
+  menuItemId: MenuItemId,
+  now: Timestamp,
+): Result<Halves> {
+  if (!isAcceptingChanges(state, now)) return fail('COLLECTION_CLOSED')
+  const pizza = state.pizzas.find((candidate) => candidate.id === pizzaId)
+  if (!pizza) return fail('PIZZA_NOT_FOUND', { pizzaId })
+  const halves: Halves = half === 0 ? [menuItemId, pizza.halves[1]] : [pizza.halves[0], menuItemId]
+  const check = canChangeHalves(state, menu, pizzaId, halves, now)
+  return check.ok ? ok(halves) : check
+}
+
 /** Only a pizza without confirmed slices can be removed — by anyone. */
 export function canDeletePizza(
   state: CollectionState,

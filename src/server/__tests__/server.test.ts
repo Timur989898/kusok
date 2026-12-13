@@ -284,6 +284,23 @@ describe('demo', () => {
 })
 
 describe('races and failures', () => {
+  it('keeps both halves when two people re-fill different halves from the same snapshot', async () => {
+    const { server } = await setup()
+    const collection = await server.createCollection('anya', { title: '', durationHours: 1 })
+    if (!collection.ok) throw new Error('collection')
+    const id = collection.data.id
+    const pizza = await server.addPizza('anya', id, ['margherita', 'mushroom'])
+    if (!pizza.ok) throw new Error('pizza')
+
+    expect((await server.retypeHalf('anya', id, pizza.data.id, 0, 'pepperoni')).ok).toBe(true)
+    expect((await server.retypeHalf('borya', id, pizza.data.id, 1, 'four_cheese')).ok).toBe(true)
+
+    expect((await server.getCollection(id))?.pizzas[0]?.halves).toEqual([
+      'pepperoni',
+      'four_cheese',
+    ])
+  })
+
   it('does not let the host cancel after the deadline, before the timer has closed it', async () => {
     const { server, id, tick } = await readyToClose()
     tick(TIME.HOUR)

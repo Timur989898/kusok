@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 import { MENU } from '../../catalog/menu'
-import { canAddPizza, canChangeHalves, canDeletePizza, validateHalves } from '../pizzas'
+import {
+  canAddPizza,
+  canChangeHalves,
+  canDeletePizza,
+  canRetypeHalf,
+  validateHalves,
+} from '../pizzas'
 import { HOUR, makeState, NOW, type PizzaSpec } from './helpers'
 
 const FULL: PizzaSpec = ['pepperoni', 'ABCD EFGH']
@@ -91,6 +97,34 @@ describe('canAddPizza', () => {
       error: { code: 'FREE_SLOTS_EXIST', details: { pizzaId: 'p1', menuItemId: 'hawaiian' } },
     })
     expect(canAddPizza(full, MENU, ['hawaiian', 'hawaiian'], NOW).ok).toBe(true)
+  })
+})
+
+describe('canRetypeHalf', () => {
+  it('re-fills the empty half of a whole pizza, keeping the other one from the current state', () => {
+    const state = makeState({ pizzas: [['margherita', 'A... ....']] })
+
+    expect(canRetypeHalf(state, MENU, 'p1', 1, 'pepperoni', NOW)).toEqual({
+      ok: true,
+      data: ['margherita', 'pepperoni'],
+    })
+  })
+
+  it('keeps the rules of re-filling: an empty half only, no Hawaiian half, open collection', () => {
+    const state = makeState({ pizzas: [['margherita', 'A... ....']] })
+
+    expect(canRetypeHalf(state, MENU, 'p1', 0, 'pepperoni', NOW)).toMatchObject({
+      error: { code: 'HALF_NOT_EMPTY' },
+    })
+    expect(canRetypeHalf(state, MENU, 'p1', 1, 'hawaiian', NOW)).toMatchObject({
+      error: { code: 'HALF_NOT_ALLOWED' },
+    })
+    expect(canRetypeHalf(state, MENU, 'p9', 1, 'pepperoni', NOW)).toMatchObject({
+      error: { code: 'PIZZA_NOT_FOUND' },
+    })
+    expect(canRetypeHalf(state, MENU, 'p1', 1, 'pepperoni', NOW + 2 * HOUR)).toMatchObject({
+      error: { code: 'COLLECTION_CLOSED' },
+    })
   })
 })
 
