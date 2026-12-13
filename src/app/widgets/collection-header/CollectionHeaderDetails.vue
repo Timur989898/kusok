@@ -13,7 +13,12 @@ const emit = defineEmits<{ due: []; host: [] }>()
 
 const collection = computed(() => props.state.collection)
 const filled = computed(() => props.state.pizzas.filter((pizza) => isFilled(MENU, pizza)).length)
-const percent = computed(() => discountPercent(MENU, filled.value))
+// Open — by the board; after closing — from the frozen bill; failed or cancelled — none goes, no discount.
+const percent = computed(() =>
+  collection.value.status === 'open'
+    ? discountPercent(MENU, filled.value)
+    : (props.state.settlement?.bill.discountPercent ?? 0),
+)
 const nextTier = computed(() =>
   [...MENU.rules.discounts]
     .sort((a, b) => a.fromPizzas - b.fromPizzas)
