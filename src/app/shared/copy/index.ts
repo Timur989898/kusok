@@ -255,8 +255,15 @@ export const copy = {
     you: 'Ты',
     someone: 'Кто-то',
     created: 'Сбор открыт',
-    confirmed: (who: string, count: number, number: number) =>
-      `${who}: +${count} ${plural(count, 'кусок', 'куска', 'кусков')} в пицце №${number}`,
+    /** «Ты: +2 куска в пицце №1, +1 в №2» */
+    confirmed: (who: string, parts: readonly { count: number; number: number }[]) =>
+      `${who}: ${parts
+        .map(({ count, number }, index) =>
+          index === 0
+            ? `+${count} ${plural(count, 'кусок', 'куска', 'кусков')} в пицце №${number}`
+            : `+${count} в №${number}`,
+        )
+        .join(', ')}`,
     pizzaAdded: (who: string, number: number) => `${who}: новая пицца №${number}`,
     halvesChanged: (who: string, number: number) => `${who}: новая начинка в пицце №${number}`,
     pizzaDeleted: (who: string, number: number) => `${who}: пицца №${number} убрана`,

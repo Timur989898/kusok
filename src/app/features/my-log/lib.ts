@@ -9,7 +9,10 @@ export interface LogEntry {
   readonly lines: readonly string[]
 }
 
-/** Events everyone hears about, even without money effects. */
+/**
+ * Events everyone hears about, even without money effects: they change the fate of the whole order.
+ * Time travel isn't one — it's a testing tool, and my money doesn't move from it.
+ */
 const FOR_EVERYONE = new Set<EventRecord['event']['type']>([
   'collection_created',
   'deadline_changed',
@@ -17,8 +20,14 @@ const FOR_EVERYONE = new Set<EventRecord['event']['type']>([
   'collection_cancelled',
   'host_transferred',
   'collection_paid',
-  'clock_advanced',
 ])
+
+/** A confirmation per pizza, in the order the slices came: «+2 в №1, +1 в №2». */
+function byPizza(slices: readonly { pizzaId: PizzaId }[], number: (pizzaId: PizzaId) => number) {
+  const counts = new Map<PizzaId, number>()
+  for (const { pizzaId } of slices) counts.set(pizzaId, (counts.get(pizzaId) ?? 0) + 1)
+  return [...counts].map(([pizzaId, count]) => ({ count, number: number(pizzaId) }))
+}
 
 /**
  * «Мой лог» (DECISIONS.md → как понять, почему сумма изменилась): only what touched me — my own
@@ -66,7 +75,7 @@ export function personalLog(
         title = copy.log.created
         break
       case 'slices_confirmed':
-        title = copy.log.confirmed(who, event.slices.length, number(event.slices[0]?.pizzaId ?? ''))
+        title = copy.log.confirmed(who, byPizza(event.slices, number))
         break
       case 'pizza_added':
         title = copy.log.pizzaAdded(who, event.number)

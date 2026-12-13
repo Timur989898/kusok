@@ -83,4 +83,34 @@ describe('personalLog', () => {
     expect(log[0]?.lines).toHaveLength(1)
     expect(log[0]?.lines[0]).toContain('Пицца №2 не едет')
   })
+
+  it('splits a confirmation across pizzas and leaves time travel out', () => {
+    const many = record(5, {
+      actorId: 'igor',
+      event: {
+        type: 'slices_confirmed',
+        confirmationId: 'k3',
+        slices: [
+          { pizzaId: 'p1', index: 2 },
+          { pizzaId: 'p2', index: 0 },
+          { pizzaId: 'p1', index: 3 },
+        ],
+      },
+      effects: [],
+    })
+    const clock = record(6, {
+      actorId: null,
+      event: { type: 'clock_advanced', ms: 600_000 },
+      effects: [],
+    })
+    const numbers = new Map([
+      ['p1', 1],
+      ['p2', 2],
+    ])
+
+    const log = personalLog([...events, many, clock], 'igor', people, numbers)
+
+    expect(log[0]?.title).toBe('Ты: +2 куска в пицце №1, +1 в №2')
+    expect(log.some((entry) => entry.title.includes('Перемотка'))).toBe(false)
+  })
 })
