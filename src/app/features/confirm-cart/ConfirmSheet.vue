@@ -6,7 +6,6 @@ import { useCollectionStore } from '@/app/entities/collection/model'
 import { useBoard } from '@/app/features/board/useBoard'
 import { useCartStore } from '@/app/features/cart/model'
 import { takenInCart } from '@/app/features/cart/lib'
-import { useApi } from '@/app/shared/api'
 import { copy, errorText } from '@/app/shared/copy'
 import { formatRubles } from '@/app/shared/lib/format'
 import UiButton from '@/app/shared/ui/UiButton.vue'
@@ -21,7 +20,6 @@ import { myMoney } from '@/app/widgets/my-page/lib'
  */
 const open = defineModel<boolean>('open', { required: true })
 
-const api = useApi()
 const toasts = useToastStore()
 const cart = useCartStore()
 const board = useBoard()
@@ -69,7 +67,7 @@ async function confirm(): Promise<void> {
   saving.value = true
   try {
     // Each slice goes with the filling it was picked with: a re-filled half stops the confirmation.
-    const result = await api.confirmSlices(current.collection.id, items.value)
+    const result = await collection.confirm(items.value)
     if (result.ok) {
       cart.remove(current.collection.id, items.value)
       toasts.push(copy.confirm.done, { emoji: '🍕', tone: 'ok' })

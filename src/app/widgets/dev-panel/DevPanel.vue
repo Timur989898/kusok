@@ -3,10 +3,9 @@ import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { collectionNow, TIME, type Result } from '@/domain'
-import { useCollectionStore } from '@/app/entities/collection/model'
+import { useCollectionsStore, useCollectionStore } from '@/app/entities/collection/model'
 import { useDemo } from '@/app/features/demo/useDemo'
 import { useIntroStore } from '@/app/features/intro/model'
-import { useApi } from '@/app/shared/api'
 import { copy, errorText } from '@/app/shared/copy'
 import UiButton from '@/app/shared/ui/UiButton.vue'
 import UiSheet from '@/app/shared/ui/UiSheet.vue'
@@ -16,7 +15,7 @@ import { useToastStore } from '@/app/shared/ui/toast/model'
  * «Панель проверки»: time travel for the open collection, the demo and a clean slate.
  * Not a product feature.
  */
-const api = useApi()
+const collections = useCollectionsStore()
 const router = useRouter()
 const collection = useCollectionStore()
 const toasts = useToastStore()
@@ -40,7 +39,7 @@ function msToDeadline(): number {
 async function advance(ms: number): Promise<void> {
   const current = state.value?.collection
   if (!current || ms <= 0) return
-  const result: Result<void> = await api.dev.advanceClock(current.id, ms)
+  const result: Result<void> = await collection.advanceClock(ms)
   if (result.ok) toasts.push(copy.dev.advanced, { emoji: '⏩' })
   else toasts.push(errorText(result.error), { tone: 'danger' })
 }
@@ -57,7 +56,7 @@ async function runDemo(): Promise<void> {
 }
 
 async function reset(): Promise<void> {
-  await api.dev.resetAll()
+  await collections.resetAll()
   open.value = false
   await router.push('/')
   toasts.push(copy.dev.resetDone, { emoji: '🧽' })

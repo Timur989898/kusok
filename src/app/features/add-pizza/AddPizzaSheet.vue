@@ -4,7 +4,7 @@ import { ref, watch } from 'vue'
 import type { MenuItemId } from '@/domain'
 import { useBoard } from '@/app/features/board/useBoard'
 import FillingPicker from '@/app/features/pick-filling/FillingPicker.vue'
-import { useApi } from '@/app/shared/api'
+import { useCollectionStore } from '@/app/entities/collection/model'
 import { copy, errorText } from '@/app/shared/copy'
 import UiButton from '@/app/shared/ui/UiButton.vue'
 import UiSegmented from '@/app/shared/ui/UiSegmented.vue'
@@ -15,7 +15,7 @@ import { useToastStore } from '@/app/shared/ui/toast/model'
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ openPizza: [pizzaId: string] }>()
 
-const api = useApi()
+const collection = useCollectionStore()
 const toasts = useToastStore()
 const board = useBoard()
 
@@ -43,7 +43,7 @@ async function submit(): Promise<void> {
   const b = mode.value === 'whole' ? first.value : second.value
   if (!state || a === null || b === null) return
   saving.value = true
-  const result = await api.addPizza(state.collection.id, [a, b])
+  const result = await collection.addPizza([a, b])
   saving.value = false
   if (result.ok) {
     toasts.push(copy.addPizza.added(result.data.number), { emoji: '🍕', tone: 'ok' })

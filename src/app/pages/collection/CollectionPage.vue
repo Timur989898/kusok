@@ -9,7 +9,6 @@ import PizzaSheet from '@/app/features/board/PizzaSheet.vue'
 import { useCartStore } from '@/app/features/cart/model'
 import ConfirmSheet from '@/app/features/confirm-cart/ConfirmSheet.vue'
 import HostSheet from '@/app/features/host-actions/HostSheet.vue'
-import { useApi } from '@/app/shared/api'
 import { copy } from '@/app/shared/copy'
 import { formatRubles } from '@/app/shared/lib/format'
 import { DESKTOP, useMediaQuery } from '@/app/shared/lib/media'
@@ -25,7 +24,6 @@ import SettlementPanel from '@/app/widgets/settlement/SettlementPanel.vue'
 
 const props = defineProps<{ id: string }>()
 
-const api = useApi()
 const collection = useCollectionStore()
 const session = useSessionStore()
 const cart = useCartStore()
@@ -94,7 +92,7 @@ function closingText(orderRubles: number | undefined): string {
 }
 
 function onDue(): void {
-  void api.closeIfDue(props.id)
+  void collection.closeIfDue()
 }
 
 function openConfirm(): void {

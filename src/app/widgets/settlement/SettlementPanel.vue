@@ -4,7 +4,6 @@ import { computed, ref, watch } from 'vue'
 import { usePeopleStore } from '@/app/entities/person/model'
 import { useCollectionStore } from '@/app/entities/collection/model'
 import { useSessionStore } from '@/app/entities/session/model'
-import { useApi } from '@/app/shared/api'
 import { copy, errorText } from '@/app/shared/copy'
 import { formatRubles } from '@/app/shared/lib/format'
 import UiAvatar from '@/app/shared/ui/UiAvatar.vue'
@@ -20,7 +19,6 @@ import { settlementView } from './lib'
  */
 const emit = defineEmits<{ host: [] }>()
 
-const api = useApi()
 const toasts = useToastStore()
 const people = usePeopleStore()
 const session = useSessionStore()
@@ -44,7 +42,7 @@ watch(canMarkPaid, () => {
 async function markPaid(): Promise<void> {
   const current = state.value
   if (!current) return
-  const result = await api.markPaid(current.collection.id)
+  const result = await collection.markPaid()
   if (result.ok) toasts.push(copy.settlement.markedPaid, { emoji: '✅' })
   else toasts.push(errorText(result.error), { tone: 'danger' })
   asking.value = false

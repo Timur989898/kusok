@@ -4,7 +4,6 @@ import { computed, ref, watch } from 'vue'
 import { collectionNow, MENU, participants, TIME, type Result } from '@/domain'
 import { usePeopleStore } from '@/app/entities/person/model'
 import { useCollectionStore } from '@/app/entities/collection/model'
-import { useApi } from '@/app/shared/api'
 import { copy, errorText } from '@/app/shared/copy'
 import UiAvatar from '@/app/shared/ui/UiAvatar.vue'
 import UiButton from '@/app/shared/ui/UiButton.vue'
@@ -15,7 +14,6 @@ import { closePreview, type DroppedPizza } from './lib'
 /** The host's menu: move the bell, close now, cancel, hand over the role. */
 const open = defineModel<boolean>('open', { required: true })
 
-const api = useApi()
 const toasts = useToastStore()
 const people = usePeopleStore()
 const collection = useCollectionStore()
@@ -61,7 +59,7 @@ function moveBell(minutes: number): void {
   const current = state.value?.collection
   if (!current) return
   const deadline = collectionNow(current, Date.now()) + minutes * TIME.MINUTE
-  void run(() => api.changeDeadline(current.id, deadline), copy.host.deadlineMoved)
+  void run(() => collection.changeDeadline(deadline), copy.host.deadlineMoved)
 }
 </script>
 
@@ -114,7 +112,7 @@ function moveBell(minutes: number): void {
             <UiButton variant="ghost" size="s" @click="confirming = null">{{
               copy.common.cancel
             }}</UiButton>
-            <UiButton size="s" @click="run(() => api.closeNow(state!.collection.id))">
+            <UiButton size="s" @click="run(() => collection.closeNow())">
               {{ copy.host.closeYes }}
             </UiButton>
           </div>
@@ -131,10 +129,7 @@ function moveBell(minutes: number): void {
             type="button"
             class="host__person"
             @click="
-              run(
-                () => api.transferHost(state!.collection.id, person.id),
-                copy.host.transferred(person.name),
-              )
+              run(() => collection.transferHost(person.id), copy.host.transferred(person.name))
             "
           >
             <UiAvatar :emoji="person.emoji" :person-id="person.id" :label="person.name" size="s" />
@@ -153,11 +148,7 @@ function moveBell(minutes: number): void {
             <UiButton variant="ghost" size="s" @click="confirming = null">{{
               copy.common.cancel
             }}</UiButton>
-            <UiButton
-              variant="danger"
-              size="s"
-              @click="run(() => api.cancel(state!.collection.id))"
-            >
+            <UiButton variant="danger" size="s" @click="run(() => collection.cancel())">
               {{ copy.host.cancelYes }}
             </UiButton>
           </div>

@@ -15,7 +15,7 @@ import {
 import type { SliceLook } from '@/app/entities/pizza/lib'
 import PizzaSvg from '@/app/entities/pizza/ui/PizzaSvg.vue'
 import FillingPicker from '@/app/features/pick-filling/FillingPicker.vue'
-import { useApi } from '@/app/shared/api'
+import { useCollectionStore } from '@/app/entities/collection/model'
 import { copy, errorText } from '@/app/shared/copy'
 import { keepIfSame } from '@/app/shared/lib/same'
 import { usePeopleStore } from '@/app/entities/person/model'
@@ -29,7 +29,7 @@ import { useBoard } from './useBoard'
 /** The big pizza: pick slices, see who took what, give an empty half a filling. */
 const pizzaId = defineModel<string | null>('pizzaId', { required: true })
 
-const api = useApi()
+const collection = useCollectionStore()
 const toasts = useToastStore()
 const board = useBoard()
 const people = usePeopleStore()
@@ -102,8 +102,8 @@ async function applyFilling(): Promise<void> {
   // One half goes as a separate command: the other half is taken from the server, not from this tab.
   const result =
     editingHalf.value === 'whole'
-      ? await api.changeHalves(state.collection.id, current.id, [filling.value, filling.value])
-      : await api.retypeHalf(state.collection.id, current.id, editingHalf.value, filling.value)
+      ? await collection.changeHalves(current.id, [filling.value, filling.value])
+      : await collection.retypeHalf(current.id, editingHalf.value, filling.value)
   if (result.ok) {
     toasts.push(copy.board.changed, { emoji: '🍕' })
     editingHalf.value = null
@@ -114,7 +114,7 @@ async function remove(): Promise<void> {
   const current = pizza.value
   const state = board.state.value
   if (!current || !state) return
-  const result = await api.deletePizza(state.collection.id, current.id)
+  const result = await collection.deletePizza(current.id)
   if (result.ok) {
     toasts.push(copy.board.deleted, { emoji: '🗑️' })
     pizzaId.value = null

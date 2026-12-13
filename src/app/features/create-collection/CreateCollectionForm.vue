@@ -5,7 +5,7 @@ import { useRouter } from 'vue-router'
 import { LIMITS } from '@/domain'
 import { usePeopleStore } from '@/app/entities/person/model'
 import { useSessionStore } from '@/app/entities/session/model'
-import { useApi } from '@/app/shared/api'
+import { useCollectionsStore } from '@/app/entities/collection/model'
 import { copy, errorText } from '@/app/shared/copy'
 import UiButton from '@/app/shared/ui/UiButton.vue'
 import UiSegmented from '@/app/shared/ui/UiSegmented.vue'
@@ -14,7 +14,7 @@ import { useToastStore } from '@/app/shared/ui/toast/model'
 import { defaultTitle, DURATION_CHOICES } from './lib'
 
 /** A new collection: a title (or today's date) and how long to collect. Whoever creates it hosts it. */
-const api = useApi()
+const collections = useCollectionsStore()
 const router = useRouter()
 const people = usePeopleStore()
 const session = useSessionStore()
@@ -32,7 +32,7 @@ const me = computed(() => people.byId.get(session.personId))
 
 async function submit(): Promise<void> {
   saving.value = true
-  const result = await api.createCollection({
+  const result = await collections.create({
     title: title.value.trim() || fallbackTitle,
     durationHours: hours.value,
   })

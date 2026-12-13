@@ -1,13 +1,13 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { useApi } from '@/app/shared/api'
+import { useCollectionsStore } from '@/app/entities/collection/model'
 import { copy, errorText } from '@/app/shared/copy'
 import { useToastStore } from '@/app/shared/ui/toast/model'
 
 /** «Демо-сбор»: makes the demo collections and opens the one in progress. */
 export function useDemo() {
-  const api = useApi()
+  const collections = useCollectionsStore()
   const router = useRouter()
   const toasts = useToastStore()
   const busy = ref(false)
@@ -16,7 +16,7 @@ export function useDemo() {
     if (busy.value) return false
     busy.value = true
     try {
-      const result = await api.dev.createDemo()
+      const result = await collections.createDemo()
       if (!result.ok) {
         toasts.push(errorText(result.error), { tone: 'danger' })
         return false

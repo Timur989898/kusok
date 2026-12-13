@@ -90,3 +90,22 @@ describe('collection store', () => {
     expect(store.status).toBe('missing')
   })
 })
+
+describe('collection store commands', () => {
+  beforeEach(() => setActivePinia(createPinia()))
+
+  it('sends a command for the collection on screen, and refuses without one', async () => {
+    const { api } = fakeApi(makeState({ pizzas: [['margherita', 'AAAA ....']] }))
+    const markPaid = vi.fn<KusokApi['markPaid']>(async () => ({ ok: true, data: undefined }))
+    Object.assign(api, { markPaid })
+    const store = useCollectionStore()
+
+    expect(await store.markPaid()).toMatchObject({
+      ok: false,
+      error: { code: 'COLLECTION_NOT_FOUND' },
+    })
+    await store.open('c1')
+    expect(await store.markPaid()).toEqual({ ok: true, data: undefined })
+    expect(markPaid).toHaveBeenCalledWith('c1')
+  })
+})
