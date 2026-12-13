@@ -17,15 +17,24 @@ const hint = computed(() => {
   const current = state.value
   if (!current) return undefined
   const emptyPizza = findEmptyPizza(current)
-  if (emptyPizza)
-    return { text: copy.board.emptyPizzaFirst(emptyPizza.number), pizzaId: emptyPizza.id }
+  if (emptyPizza) {
+    return {
+      text: copy.board.emptyPizzaFirst(emptyPizza.number),
+      pizzaId: emptyPizza.id,
+      blocks: true,
+    }
+  }
   const half = findEmptyHalf(current, MENU)
   const pizza = half && current.pizzas.find((candidate) => candidate.id === half.pizzaId)
-  return pizza ? { text: copy.board.emptyHalfFirst(pizza.number), pizzaId: pizza.id } : undefined
+  return pizza
+    ? { text: copy.board.emptyHalfFirst(pizza.number), pizzaId: pizza.id, blocks: false }
+    : undefined
 })
 
+// An empty pizza blocks any new one — go to it. An empty half still lets a whole Hawaiian in, so the
+// add sheet opens and explains (DECISIONS.md → две недобранные пиццы).
 function onAdd(): void {
-  if (hint.value) emit('openPizza', hint.value.pizzaId)
+  if (hint.value?.blocks) emit('openPizza', hint.value.pizzaId)
   else emit('addPizza')
 }
 </script>

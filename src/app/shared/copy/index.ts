@@ -210,6 +210,9 @@ export const copy = {
     wholeOnly: 'только целой',
     submit: 'Добавить пиццу',
     added: (number: number) => `Пицца №${number} на доске`,
+    emptyHalfFirst: (number: number) =>
+      `Сначала займите свободную половину в пицце №${number}. Пока она пустая, можно добавить только целую гавайскую.`,
+    openPizza: (number: number) => `Открыть пиццу №${number}`,
     goThere: 'Открыть её',
   },
   cart: {

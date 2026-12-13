@@ -6,15 +6,20 @@ import { usePrefsStore } from '@/app/entities/session/prefs'
 import { copy } from '@/app/shared/copy'
 import { formatRubles } from '@/app/shared/lib/format'
 
-/** Pick a filling from the menu. Whole-only fillings (Гавайская) are off when a half is being chosen. */
-const props = withDefaults(defineProps<{ label: string; forHalf?: boolean }>(), {
-  forHalf: false,
-})
+/**
+ * Pick a filling from the menu. Whole-only fillings (Гавайская) are off when a half is being chosen;
+ * with `wholeOnly` it's the other way round — only they are on (an empty half blocks the rest).
+ */
+const props = withDefaults(
+  defineProps<{ label: string; forHalf?: boolean; wholeOnly?: boolean }>(),
+  { forHalf: false, wholeOnly: false },
+)
 const value = defineModel<MenuItemId | null>({ required: true })
 
 const prefs = usePrefsStore()
 const items = computed(() => MENU.items.filter((item) => !prefs.vegOnly || item.vegetarian))
-const disabled = (halfAllowed: boolean) => props.forHalf && !halfAllowed
+const disabled = (halfAllowed: boolean) =>
+  (props.forHalf && !halfAllowed) || (props.wholeOnly && halfAllowed)
 </script>
 
 <template>
