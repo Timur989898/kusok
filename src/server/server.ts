@@ -36,7 +36,7 @@ import {
   type Pizza,
   type PizzaId,
   type Result,
-  type SliceRef,
+  type SliceRequest,
   type Timestamp,
 } from '@/domain'
 import type { Clock, IdSource } from './deps'
@@ -296,7 +296,11 @@ export function createServer({ db, menu, clock, ids, feed }: ServerDeps) {
         return done(undefined, { type: 'pizza_deleted', pizzaId, number: pizza.number })
       }),
 
-    confirmSlices: (actorId: PersonId, collectionId: CollectionId, slices: readonly SliceRef[]) =>
+    confirmSlices: (
+      actorId: PersonId,
+      collectionId: CollectionId,
+      slices: readonly SliceRequest[],
+    ) =>
       command<Confirmation>(collectionId, actorId, async (state, now) => {
         const check = canConfirm(state, menu, actorId, slices, now)
         if (!check.ok) return passError(check)

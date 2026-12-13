@@ -56,6 +56,29 @@ describe('canConfirm', () => {
     })
   })
 
+  it('takes nothing if a half got another filling after the slice was picked', () => {
+    const mixed = makeState({ pizzas: [[['margherita', 'four_cheese'], 'AA.. ....']] })
+
+    const result = canConfirm(
+      mixed,
+      MENU,
+      'C',
+      [
+        { pizzaId: 'p1', index: 2, menuItemId: 'margherita' },
+        { pizzaId: 'p1', index: 5, menuItemId: 'mushroom' },
+      ],
+      NOW,
+    )
+
+    expect(result).toEqual({
+      ok: false,
+      error: { code: 'SLICE_CHANGED', details: { slices: [{ pizzaId: 'p1', index: 5 }] } },
+    })
+    expect(
+      canConfirm(mixed, MENU, 'C', [{ pizzaId: 'p1', index: 5, menuItemId: 'four_cheese' }], NOW),
+    ).toEqual({ ok: true, data: [{ pizzaId: 'p1', index: 5 }] })
+  })
+
   it('rejects an empty cart, unknown slices and a closed collection', () => {
     expect(canConfirm(state, MENU, 'C', [], NOW)).toMatchObject({ error: { code: 'EMPTY_CART' } })
     expect(canConfirm(state, MENU, 'C', [{ pizzaId: 'p9', index: 0 }], NOW)).toMatchObject({

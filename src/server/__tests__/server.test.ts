@@ -301,6 +301,23 @@ describe('races and failures', () => {
     ])
   })
 
+  it('confirms nothing if a half was re-filled after the slice went into the cart', async () => {
+    const { server } = await setup()
+    const collection = await server.createCollection('anya', { title: '', durationHours: 1 })
+    if (!collection.ok) throw new Error('collection')
+    const id = collection.data.id
+    const pizza = await server.addPizza('anya', id, ['margherita', 'mushroom'])
+    if (!pizza.ok) throw new Error('pizza')
+    await server.retypeHalf('borya', id, pizza.data.id, 1, 'four_cheese')
+
+    const result = await server.confirmSlices('anya', id, [
+      { pizzaId: pizza.data.id, index: 5, menuItemId: 'mushroom' },
+    ])
+
+    expect(result).toMatchObject({ ok: false, error: { code: 'SLICE_CHANGED' } })
+    expect((await server.getCollection(id))?.confirmations).toEqual([])
+  })
+
   it('does not let the host cancel after the deadline, before the timer has closed it', async () => {
     const { server, id, tick } = await readyToClose()
     tick(TIME.HOUR)

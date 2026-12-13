@@ -17,6 +17,7 @@ export type ErrorCode =
   | 'EMPTY_CART'
   | 'UNKNOWN_SLICE'
   | 'SLICE_TAKEN'
+  | 'SLICE_CHANGED'
   | 'PARTICIPANT_LIMIT'
   | 'DEADLINE_OUT_OF_RANGE'
   | 'NOT_A_PARTICIPANT'

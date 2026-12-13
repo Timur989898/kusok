@@ -13,7 +13,7 @@ import type {
   Pizza,
   PizzaId,
   Result,
-  SliceRef,
+  SliceRequest,
   Timestamp,
 } from '@/domain'
 
@@ -44,9 +44,10 @@ export interface KusokApi {
     menuItemId: MenuItemId,
   ): Promise<Result<void>>
   deletePizza(collectionId: CollectionId, pizzaId: PizzaId): Promise<Result<void>>
+  /** Pass each slice's filling as picked: if a half was re-filled since, nothing is confirmed. */
   confirmSlices(
     collectionId: CollectionId,
-    slices: readonly SliceRef[],
+    slices: readonly SliceRequest[],
   ): Promise<Result<Confirmation>>
   changeDeadline(collectionId: CollectionId, deadlineAt: Timestamp): Promise<Result<void>>
   closeNow(collectionId: CollectionId): Promise<Result<void>>

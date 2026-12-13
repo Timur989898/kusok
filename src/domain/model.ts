@@ -53,6 +53,14 @@ export interface SliceRef {
   readonly index: number
 }
 
+/**
+ * A slice someone asks to confirm, with the filling it had when they picked it. If the half has been
+ * re-filled since, the confirmation doesn't go through — nobody gets a filling they didn't choose.
+ */
+export interface SliceRequest extends SliceRef {
+  readonly menuItemId?: MenuItemId
+}
+
 /** One irreversible confirmation: a person takes these slices. */
 export interface Confirmation {
   readonly id: ConfirmationId

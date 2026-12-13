@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
-import { MENU, menuItem, takenSlices, type SliceRef } from '@/domain'
+import { MENU, menuItem, takenSlices } from '@/domain'
+import { useCollectionStore } from '@/app/entities/collection/model'
 import { useBoard } from '@/app/features/board/useBoard'
 import { useCartStore } from '@/app/features/cart/model'
 import { takenInCart } from '@/app/features/cart/lib'
@@ -24,6 +25,7 @@ const api = useApi()
 const toasts = useToastStore()
 const cart = useCartStore()
 const board = useBoard()
+const collection = useCollectionStore()
 const saving = ref(false)
 
 const state = computed(() => board.state.value)
@@ -58,15 +60,20 @@ async function confirm(): Promise<void> {
   const current = state.value
   if (!current || items.value.length === 0) return
   saving.value = true
-  const slices: SliceRef[] = items.value.map(({ pizzaId, index }) => ({ pizzaId, index }))
-  const result = await api.confirmSlices(current.collection.id, slices)
-  saving.value = false
-  if (result.ok) {
-    cart.remove(current.collection.id, items.value)
-    toasts.push(copy.confirm.done, { emoji: '🍕', tone: 'ok' })
-    open.value = false
-  } else {
+  try {
+    // Each slice goes with the filling it was picked with: a re-filled half stops the confirmation.
+    const result = await api.confirmSlices(current.collection.id, items.value)
+    if (result.ok) {
+      cart.remove(current.collection.id, items.value)
+      toasts.push(copy.confirm.done, { emoji: '🍕', tone: 'ok' })
+      open.value = false
+      return
+    }
     toasts.push(errorText(result.error), { tone: 'danger' })
+    // The fresh state drops re-filled slices from the cart (CollectionPage prunes it).
+    if (result.error.code === 'SLICE_CHANGED') await collection.refresh()
+  } finally {
+    saving.value = false
   }
 }
 </script>
