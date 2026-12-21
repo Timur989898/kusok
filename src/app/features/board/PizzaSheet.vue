@@ -15,6 +15,7 @@ import {
 import type { SliceLook } from '@/app/entities/pizza/lib'
 import PizzaSvg from '@/app/entities/pizza/ui/PizzaSvg.vue'
 import FillingPicker from '@/app/features/pick-filling/FillingPicker.vue'
+import { busyFillings } from '@/app/features/pick-filling/lib'
 import { useCollectionStore } from '@/app/entities/collection/model'
 import { copy, errorText } from '@/app/shared/copy'
 import { keepIfSame } from '@/app/shared/lib/same'
@@ -92,6 +93,8 @@ watch(pizzaId, () => {
   editingHalf.value = null
   filling.value = null
 })
+
+const busy = computed(() => busyFillings(board.state.value, pizza.value?.id))
 
 const wholeEmpty = computed(() => (pizza.value ? takenSlices(pizza.value) === 0 : false))
 
@@ -175,6 +178,7 @@ async function remove(): Promise<void> {
           v-model="filling"
           :label="copy.addPizza.filling"
           :for-half="editingHalf !== 'whole'"
+          :busy="busy"
         />
         <div class="pizza-sheet__actions">
           <UiButton variant="ghost" size="s" @click="editingHalf = null">{{

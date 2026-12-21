@@ -69,6 +69,23 @@ export function findFreeHalfOf(
 }
 
 /**
+ * Fillings that can't start a new half right now, each with its half that still has free slices.
+ * The screen greys them out up front instead of waiting for canAddPizza or canChangeHalves to refuse.
+ */
+export function fillingsWithFreeHalf(
+  state: CollectionState,
+  menu: Menu,
+  exceptPizzaId?: PizzaId,
+): Map<MenuItemId, HalfRef> {
+  const busy = new Map<MenuItemId, HalfRef>()
+  for (const item of menu.items) {
+    const free = findFreeHalfOf(state, menu, item.id, exceptPizzaId)
+    if (free) busy.set(item.id, free)
+  }
+  return busy
+}
+
+/**
  * Anyone may add a pizza, but never more than the limit, and never split eaters across pizzas
  * (DECISIONS.md → две недобранные пиццы): no new pizza while an empty pizza or an empty half exists,
  * and no new half of a filling while an existing half of it has free slices. A whole-only pizza

@@ -6,6 +6,7 @@ import {
   canChangeHalves,
   canDeletePizza,
   canRetypeHalf,
+  fillingsWithFreeHalf,
   validateHalves,
 } from '../pizzas'
 import { HOUR, makeState, NOW, type PizzaSpec } from './helpers'
@@ -97,6 +98,31 @@ describe('canAddPizza', () => {
       error: { code: 'FREE_SLOTS_EXIST', details: { pizzaId: 'p1', menuItemId: 'hawaiian' } },
     })
     expect(canAddPizza(full, MENU, ['hawaiian', 'hawaiian'], NOW).ok).toBe(true)
+  })
+})
+
+describe('fillingsWithFreeHalf', () => {
+  it('lists the fillings canAddPizza refuses, with the half to take slices from', () => {
+    const state = makeState({
+      pizzas: [FULL, [['margherita', 'mushroom'], 'AA.. BBBB'], ['hawaiian', 'CCC. ....']],
+    })
+    const busy = fillingsWithFreeHalf(state, MENU)
+
+    expect([...busy]).toEqual([
+      ['margherita', { pizzaId: 'p2', half: 0 }],
+      ['hawaiian', { pizzaId: 'p3', half: 0 }],
+    ])
+    for (const item of MENU.items) {
+      const refused = !canAddPizza(state, MENU, [item.id, item.id], NOW).ok
+      expect(busy.has(item.id)).toBe(refused)
+    }
+  })
+
+  it('skips the pizza being re-filled, as canChangeHalves does', () => {
+    const state = makeState({ pizzas: [[['margherita', 'pepperoni'], 'AAA. ....']] })
+
+    expect(fillingsWithFreeHalf(state, MENU).has('margherita')).toBe(true)
+    expect(fillingsWithFreeHalf(state, MENU, 'p1').size).toBe(0)
   })
 })
 

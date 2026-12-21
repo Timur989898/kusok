@@ -208,6 +208,8 @@ export const copy = {
     filling: 'Начинка',
     vegOnly: 'Только вегетарианские',
     wholeOnly: 'только целой',
+    halfFirst: 'сначала свободная половина',
+    freeIn: (number: number) => `есть свободные в №${number}`,
     submit: 'Добавить пиццу',
     added: (number: number) => `Пицца №${number} на доске`,
     emptyHalfFirst: (number: number) =>

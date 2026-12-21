@@ -1,25 +1,46 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 
-import { MENU, type MenuItemId } from '@/domain'
+import { MENU, type MenuItem, type MenuItemId } from '@/domain'
 import { usePrefsStore } from '@/app/entities/session/prefs'
 import { copy } from '@/app/shared/copy'
 import { formatRubles } from '@/app/shared/lib/format'
 
 /**
- * Pick a filling from the menu. Whole-only fillings (Гавайская) are off when a half is being chosen;
- * with `wholeOnly` it's the other way round — only they are on (an empty half blocks the rest).
+ * Pick a filling from the menu. A filling the rules refuse right now is off, with the reason:
+ * whole-only (Гавайская) when a half is being chosen; with `wholeOnly` the other way round — an empty
+ * half blocks the rest; `busy` — fillings that still have free slices, with the pizza number.
  */
 const props = withDefaults(
-  defineProps<{ label: string; forHalf?: boolean; wholeOnly?: boolean }>(),
-  { forHalf: false, wholeOnly: false },
+  defineProps<{
+    label: string
+    forHalf?: boolean
+    wholeOnly?: boolean
+    busy?: ReadonlyMap<MenuItemId, number>
+  }>(),
+  { forHalf: false, wholeOnly: false, busy: () => new Map() },
 )
 const value = defineModel<MenuItemId | null>({ required: true })
 
 const prefs = usePrefsStore()
-const items = computed(() => MENU.items.filter((item) => !prefs.vegOnly || item.vegetarian))
-const disabled = (halfAllowed: boolean) =>
-  (props.forHalf && !halfAllowed) || (props.wholeOnly && halfAllowed)
+
+function blockedBy(item: MenuItem): string | undefined {
+  if (props.forHalf && !item.halfAllowed) return copy.addPizza.wholeOnly
+  if (props.wholeOnly && item.halfAllowed) return copy.addPizza.halfFirst
+  const number = props.busy.get(item.id)
+  return number === undefined ? undefined : copy.addPizza.freeIn(number)
+}
+
+const choices = computed(() =>
+  MENU.items
+    .filter((item) => !prefs.vegOnly || item.vegetarian)
+    .map((item) => ({ item, blocked: blockedBy(item) })),
+)
+
+// Another tab may take the picked filling's spot while the sheet is open: drop the pick.
+watch(choices, (list) => {
+  if (list.some(({ item, blocked }) => item.id === value.value && blocked)) value.value = null
+})
 </script>
 
 <template>
@@ -31,13 +52,13 @@ const disabled = (halfAllowed: boolean) =>
     </label>
     <div class="filling-picker__list">
       <button
-        v-for="item in items"
+        v-for="{ item, blocked } in choices"
         :key="item.id"
         type="button"
         class="filling-picker__item"
         :class="{ 'filling-picker__item--on': value === item.id }"
         :style="{ '--tint': `var(--c-filling-${item.id})` }"
-        :disabled="disabled(item.halfAllowed)"
+        :disabled="blocked !== undefined"
         :aria-pressed="value === item.id"
         @click="value = item.id"
       >
@@ -45,9 +66,7 @@ const disabled = (halfAllowed: boolean) =>
           {{ item.name }}<span v-if="item.vegetarian" :title="copy.board.vegetarian"> 🌿</span>
         </span>
         <span class="filling-picker__price">{{ formatRubles(item.price / 100) }}</span>
-        <span v-if="disabled(item.halfAllowed)" class="filling-picker__note">
-          {{ copy.addPizza.wholeOnly }}
-        </span>
+        <span v-if="blocked" class="filling-picker__note">{{ blocked }}</span>
       </button>
     </div>
   </fieldset>

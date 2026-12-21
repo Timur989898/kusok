@@ -4,6 +4,7 @@ import { computed, ref, watch } from 'vue'
 import { findEmptyHalf, MENU, type MenuItemId } from '@/domain'
 import { useBoard } from '@/app/features/board/useBoard'
 import FillingPicker from '@/app/features/pick-filling/FillingPicker.vue'
+import { busyFillings } from '@/app/features/pick-filling/lib'
 import { useCollectionStore } from '@/app/entities/collection/model'
 import { copy, errorText } from '@/app/shared/copy'
 import UiButton from '@/app/shared/ui/UiButton.vue'
@@ -12,8 +13,9 @@ import UiSheet from '@/app/shared/ui/UiSheet.vue'
 import { useToastStore } from '@/app/shared/ui/toast/model'
 
 /**
- * A new pizza: whole or two halves. Rule errors point to the pizza to use instead. While an empty half
- * waits on the board, only a whole Hawaiian may be added (DECISIONS.md) — the sheet says so.
+ * A new pizza: whole or two halves. While an empty half waits on the board, only a whole Hawaiian may be
+ * added (DECISIONS.md) — the sheet says so. Fillings with free slices elsewhere are off up front; a rule
+ * error from a race with another tab still points to the pizza to use instead.
  */
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ openPizza: [pizzaId: string] }>()
@@ -37,6 +39,8 @@ const waitingHalf = computed(() => {
   const half = state && findEmptyHalf(state, MENU)
   return half ? state.pizzas.find((pizza) => pizza.id === half.pizzaId) : undefined
 })
+
+const busy = computed(() => busyFillings(board.state.value))
 
 function goToHalf(): void {
   const pizza = waitingHalf.value
@@ -90,12 +94,14 @@ async function submit(): Promise<void> {
         :label="mode === 'whole' || waitingHalf ? copy.addPizza.filling : copy.addPizza.first"
         :for-half="mode === 'halves' && !waitingHalf"
         :whole-only="!!waitingHalf"
+        :busy="busy"
       />
       <FillingPicker
         v-if="mode === 'halves' && !waitingHalf"
         v-model="second"
         :label="copy.addPizza.second"
         for-half
+        :busy="busy"
       />
     </div>
     <template #footer>
