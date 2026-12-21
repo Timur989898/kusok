@@ -50,6 +50,25 @@ describe('computeCap', () => {
     expect(computeCap(MENU, pizzas, 'A')).toEqual({ exact: frac(291_200), rubles: 2912 })
   })
 
+  it('holds whatever the empty neighbour half gets: counts the worst filling for it', () => {
+    // Вера's 2 mushroom slices next to an empty half. Next to «Четыре сыра» she would be promised 339 ₽,
+    // but «Маргарита» there costs her more: 260 ₽ + 290 ₽ × 260 / 720 delivery = 364,72 ₽.
+    const capNextTo = (filling: string) =>
+      computeCap(MENU, [pizza('p', ['mushroom', filling], 'VV.. ....')], 'V')
+
+    expect(capNextTo('four_cheese')).toEqual({ exact: frac(328_250, 9), rubles: 365 })
+    for (const filling of ['margherita', 'pepperoni', 'mushroom', 'bbq_chicken']) {
+      expect(capNextTo(filling)).toEqual(capNextTo('four_cheese'))
+    }
+  })
+
+  it('keeps a whole Гавайская as it is: it has no half to re-fill', () => {
+    // 2 of 8 slices: 205 ₽ + 68,33 ₽ orphans + 290 ₽ × 273,33 / 820 delivery = 370 ₽
+    const cap = computeCap(MENU, [pizza('p', 'hawaiian', 'AA.. ....')], 'A')
+
+    expect(cap.rubles).toBe(370)
+  })
+
   it('is zero for someone without slices', () => {
     expect(computeCap(MENU, [pizza('p', 'margherita', 'AAAA AA..')], 'Z').rubles).toBe(0)
   })

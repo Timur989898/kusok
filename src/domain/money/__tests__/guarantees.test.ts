@@ -4,7 +4,7 @@ import { MENU } from '../../catalog/menu'
 import { computeBill } from '../bill'
 import { computeCap } from '../cap'
 import { ceil, compare, div, floor, frac, sum, ZERO } from '../fraction'
-import { isFilled, pizzaPrice, splitPizza, type PricedPizza } from '../pizza'
+import { halfIndex, isFilled, pizzaPrice, splitPizza, type PricedPizza } from '../pizza'
 
 /** Deterministic PRNG (mulberry32), so a failing case can be replayed. */
 function random(seed: number): () => number {
@@ -93,6 +93,38 @@ describe('money guarantees on random collections', () => {
       )
       for (const person of onlyInFilled) {
         expect(compare(totalOf(after, person), totalOf(before, person))).toBeLessThanOrEqual(0)
+      }
+    }
+  })
+
+  it('keeps every cap when an empty half gets another filling and then fills', () => {
+    for (let run = 0; run < 300; run += 1) {
+      const pizzas = randomCollection(next)
+      const target = Math.floor(next() * pizzas.length)
+      const pizza = pizzas[target]!
+      if (!pizza.halves.every((id) => HALVES.includes(id))) continue
+
+      const half = next() < 0.5 ? 0 : 1
+      const emptied = pizza.slices.map((owner, s) => (halfIndex(MENU, s) === half ? null : owner))
+      const halves: [string, string] = [...pizza.halves]
+      halves[half] = HALVES[Math.floor(next() * HALVES.length)]!
+      const newcomer = PEOPLE[Math.floor(next() * PEOPLE.length)]!
+      const filled = [...emptied]
+      while (!isFilled(MENU, { ...pizza, slices: filled })) {
+        const free = filled.flatMap((owner, s) => (owner === null ? [s] : []))
+        filled[free[Math.floor(next() * free.length)]!] = newcomer
+      }
+
+      const replace = (changes: Partial<PricedPizza>) =>
+        pizzas.map((current, p) => (p === target ? { ...current, ...changes } : current))
+      const before = replace({ slices: emptied })
+      const refilled = replace({ slices: emptied, halves })
+      const after = replace({ slices: filled, halves })
+
+      for (const person of PEOPLE.filter((candidate) => candidate !== newcomer)) {
+        const capBefore = computeCap(MENU, before, person).exact
+        expect(compare(computeCap(MENU, refilled, person).exact, capBefore)).toBeLessThanOrEqual(0)
+        expect(compare(totalOf(after, person), capBefore)).toBeLessThanOrEqual(0)
       }
     }
   })

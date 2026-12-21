@@ -54,7 +54,7 @@ const pendingNotes = computed(() =>
   ),
 )
 
-/** «Дальше только вниз» — with the exceptions DECISIONS.md names next to the cap. */
+/** The cap is the worst case, a re-filled empty half included; only rounding can add 1 ₽. */
 const capNote = computed(() =>
   (money.value?.pendingPizzas.length ?? 0) > 0
     ? copy.money.capNotePending
